@@ -35,7 +35,7 @@
       height: 100%;
       overflow: hidden;
       font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: #24160c;
+      background: #140f0a;
       color: var(--ink);
     }
 
@@ -48,7 +48,7 @@
       display: grid;
       grid-template-rows: auto minmax(260px, 1fr) auto;
       background: var(--hanji);
-      box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 32px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
 
@@ -742,7 +742,6 @@
       75% { transform: translate(4px, -2px) rotate(2deg); }
     }
 
-    .mini-choice-row { display: flex; gap: 6px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
     .hof-stat { background: #f4e5c8; border: 1px solid #d1b37c; border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; }
     .deck-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
     .deck-slot { background: #fff2eb; border: 2px dashed var(--cinnabar); border-radius: 9px; padding: 7px 8px; font-size: 10.5px; font-weight: 800; text-align: center; }
@@ -1292,28 +1291,13 @@
       saveState();
     }
 
-    function getStreakExamBonus() {
-      return Math.min(15, state.streakDays * 2);
-    }
-
-    function getEquippedTitle() {
-      return TITLES_POOL.find(t => t.id === state.equippedTitleId) || TITLES_POOL[0];
-    }
-
-    function getEquippedSkin() {
-      return SKIN_POOL.find(s => s.id === state.equippedSkinId) || SKIN_POOL[0];
-    }
+    function getStreakExamBonus() { return Math.min(15, state.streakDays * 2); }
+    function getEquippedTitle() { return TITLES_POOL.find(t => t.id === state.equippedTitleId) || TITLES_POOL[0]; }
+    function getEquippedSkin() { return SKIN_POOL.find(s => s.id === state.equippedSkinId) || SKIN_POOL[0]; }
 
     function fmt(num) {
-      const n = Number(num) || 0;
-      const abs = Math.abs(n);
-      const sign = n < 0 ? "-" : "";
-      const units = [
-        { v: 1e12, s: "T" },
-        { v: 1e9,  s: "B" },
-        { v: 1e6,  s: "M" },
-        { v: 1e3,  s: "K" }
-      ];
+      const n = Number(num) || 0, abs = Math.abs(n), sign = n < 0 ? "-" : "";
+      const units = [{ v: 1e12, s: "T" }, { v: 1e9, s: "B" }, { v: 1e6, s: "M" }, { v: 1e3, s: "K" }];
       for (const u of units) {
         if (abs >= u.v) {
           const val = abs / u.v;
@@ -1342,8 +1326,7 @@
     }
     function getComboMult() { return Math.min(1.6, 1 + Math.floor(comboCount / 5) * 0.1); }
     function syncStageTheme() {
-      const st = document.getElementById("dojang-stage"), mat = document.getElementById("floor-mat");
-      const skin = getEquippedSkin();
+      const st = document.getElementById("dojang-stage"), mat = document.getElementById("floor-mat"), skin = getEquippedSkin();
       st.classList.remove("tier-gu", "tier-si", "tier-national", "skin-crimson", "skin-dragon", "skin-sakura");
       if (state.fame >= 600) st.classList.add("tier-national");
       else if (state.fame >= 300) st.classList.add("tier-si");
@@ -1410,13 +1393,9 @@
     function getProgramCost(p) { return Math.round(p.baseCost * Math.pow(1.55, state.programs[p.id] || 0)); }
     function encodeSnapshot() {
       const payload = {
-        rank: getDojangRank().title,
-        recruited: state.recruitedIndices.length,
-        highestBelt: getBelt(state.highestBeltIdx).poom,
-        power: getProgramPower(),
-        fame: state.fame,
-        rivalWins: state.rivalWins,
-        seasonPoints: state.seasonPoints
+        rank: getDojangRank().title, recruited: state.recruitedIndices.length,
+        highestBelt: getBelt(state.highestBeltIdx).poom, power: getProgramPower(),
+        fame: state.fame, rivalWins: state.rivalWins, seasonPoints: state.seasonPoints
       };
       return "TK1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     }
@@ -1427,54 +1406,32 @@
       const idx = cleaned.indexOf("TK1:");
       if (idx !== -1) cleaned = cleaned.slice(idx + 4);
       let raw;
-      try { raw = decodeURIComponent(escape(atob(cleaned))); } catch (e) { throw new Error("BASE64"); }
+      try { raw = decodeURIComponent(escape(atob(cleaned))); } catch { throw new Error("BASE64"); }
       let data;
-      try { data = JSON.parse(raw); } catch (e) { throw new Error("JSON"); }
+      try { data = JSON.parse(raw); } catch { throw new Error("JSON"); }
       if (!data || typeof data.power !== "number") throw new Error("INVALID");
       return data;
     }
 
     function runDiscipleGacha(mode) {
-      if (mode === "gold") {
-        if (state.gold < GACHA_GOLD_COST) return;
-        state.gold -= GACHA_GOLD_COST;
-      } else {
-        if (state.sp < GACHA_SP_COST) return;
-        state.sp -= GACHA_SP_COST;
-      }
-
+      if (mode === "gold") { if (state.gold < GACHA_GOLD_COST) return; state.gold -= GACHA_GOLD_COST; }
+      else { if (state.sp < GACHA_SP_COST) return; state.sp -= GACHA_SP_COST; }
       const roll = Math.random() * 100;
       let msg = "";
       if (roll < 35) {
         const skin = pick(SKIN_POOL.slice(1));
-        if (!state.unlockedSkins.includes(skin.id)) {
-          state.unlockedSkins.push(skin.id);
-          msg = `✨ 신규 스킨 획득! [${skin.name}]`;
-        } else {
-          state.gold += 600;
-          msg = `✨ 중복 스킨 환급! +600G`;
-        }
+        if (!state.unlockedSkins.includes(skin.id)) { state.unlockedSkins.push(skin.id); msg = `✨ 신규 스킨 획득! [${skin.name}]`; }
+        else { state.gold += 600; msg = `✨ 중복 스킨 환급! +600G`; }
         state.equippedSkinId = skin.id;
       } else if (roll < 75) {
         const title = pick(TITLES_POOL.slice(1));
-        if (!state.unlockedTitles.includes(title.id)) {
-          state.unlockedTitles.push(title.id);
-          msg = `🏅 신규 칭호 획득! [${title.name}]`;
-        } else {
-          state.sp += 450;
-          msg = `🏅 중복 칭호 환급! +450 기합`;
-        }
+        if (!state.unlockedTitles.includes(title.id)) { state.unlockedTitles.push(title.id); msg = `🏅 신규 칭호 획득! [${title.name}]`; }
+        else { state.sp += 450; msg = `🏅 중복 칭호 환급! +450 기합`; }
         state.equippedTitleId = title.id;
       } else {
-        const bonusGold = 1800;
-        state.gold += bonusGold;
-        addSeasonPoints(25);
-        msg = `💰 도장 장학금 당첨! +${fmt(bonusGold)}G`;
+        state.gold += 1800; addSeasonPoints(25); msg = `💰 도장 장학금 당첨! +1.8K G`;
       }
-      DojoAudio.playSfx("win");
-      showToast(msg);
-      saveState();
-      renderAll();
+      DojoAudio.playSfx("win"); showToast(msg); saveState(); renderAll();
     }
 
     function bindDojangEventCard(container) {
@@ -1597,19 +1554,13 @@
         document.getElementById("btn-gacha-gold").onclick = () => runDiscipleGacha("gold");
         document.getElementById("btn-gacha-sp").onclick = () => runDiscipleGacha("sp");
         container.querySelectorAll("[data-equip-skin]").forEach(btn => {
-          btn.onclick = () => {
-            state.equippedSkinId = btn.dataset.equipSkin;
-            DojoAudio.playSfx("buy");
-            showToast(`✨ 스킨 장착: ${getEquippedSkin().name}`);
-            saveState(); renderAll();
-          };
+          btn.onclick = () => { state.equippedSkinId = btn.dataset.equipSkin; DojoAudio.playSfx("buy"); showToast(`✨ 스킨 장착: ${getEquippedSkin().name}`); saveState(); renderAll(); };
         });
         const pBtn = document.getElementById("btn-promote");
         if (pBtn && nextBelt && !isNextKw) pBtn.onclick = () => {
           if (!state.examOpen || state.sp < nextBelt.spCost) return;
           state.sp -= nextBelt.spCost; state.beltIndices[selIdx] = nextIdx; if (nextIdx > state.highestBeltIdx) state.highestBeltIdx = nextIdx;
-          addSeasonPoints(30);
-          triggerSealStamp("승급 합격", `${selName} · ${getBeltLabel(nextIdx, selAge)}`);
+          addSeasonPoints(30); triggerSealStamp("승급 합격", `${selName} · ${getBeltLabel(nextIdx, selAge)}`);
           DojoAudio.playSfx("win"); showToast(`🎉 ${selName} 승급!`); saveState(); renderAll();
         };
         const rBtn = document.getElementById("btn-recruit");
@@ -1635,14 +1586,10 @@
           state.sp -= b.spCost; state.gold -= b.goldCost;
           const rate = Math.min(98, Math.max(35, 50 + state.fame * 0.25 + getProgramPower() * 0.12 + bonus));
           if (Math.random() * 100 < rate) {
-            state.beltIndices[selIdx] = tIdx;
-            if (tIdx > state.highestBeltIdx) state.highestBeltIdx = tIdx;
-            state.fame += 25; addSeasonPoints(80);
-            triggerSealStamp("국기원 합격", `${selName} · ${getBeltLabel(tIdx, selAge)}`);
+            state.beltIndices[selIdx] = tIdx; if (tIdx > state.highestBeltIdx) state.highestBeltIdx = tIdx;
+            state.fame += 25; addSeasonPoints(80); triggerSealStamp("국기원 합격", `${selName} · ${getBeltLabel(tIdx, selAge)}`);
             DojoAudio.playSfx("win"); showToast(`🏛️ ${selName} 합격!`);
-          } else {
-            state.gold += Math.round(b.goldCost * 0.3); DojoAudio.playSfx("lose"); showToast("불합격 (30% 환급)");
-          }
+          } else { state.gold += Math.round(b.goldCost * 0.3); DojoAudio.playSfx("lose"); showToast("불합격 (30% 환급)"); }
           saveState(); renderAll();
         });
       } else if (state.activeTab === "demo") {
@@ -1655,16 +1602,8 @@
         const chance = Math.round(Math.max(15, Math.min(95, 50 + (myPower - state.rival.power) / 12))), myCode = encodeSnapshot();
         const logs = loadRevengeLogs();
         const logsHtml = logs.length
-          ? logs.map(item => `
-              <div class="revenge-row">
-                <div>
-                  <strong>${item.win ? "🏆 승" : "💀 패"}</strong> · ${item.type} <strong>${item.name}</strong> <span style="color:#6c533c;">(${fmt(item.power)} · ${item.time})</span>
-                </div>
-                <button class="btn-top" data-revenge-power="${item.power}" data-revenge-name="${item.name}">재도전</button>
-              </div>
-            `).join("")
+          ? logs.map(item => `<div class="revenge-row"><div><strong>${item.win ? "🏆 승" : "💀 패"}</strong> · ${item.type} <strong>${item.name}</strong> <span style="color:#6c533c;">(${fmt(item.power)} · ${item.time})</span></div><button class="btn-top" data-revenge-power="${item.power}" data-revenge-name="${item.name}">재도전</button></div>`).join("")
           : `<div class="item-desc">아직 대결 기록이 없습니다.</div>`;
-
         container.innerHTML = `
           <div class="rival-box"><div><strong>⚔️ ${state.rival.name}</strong> (전투력 ${fmt(state.rival.power)} vs ${fmt(myPower)} · 승률 ${chance}%)</div><div style="display:flex;gap:6px;"><button class="btn-top" id="btn-new-rival">🎲 탐색</button>${cdRem > 0 ? `<button class="btn-action gold" id="btn-skip-rival-cd" ${state.gold < SKIP_CD_GOLD_COST ? "disabled" : ""}>⚡ 해제</button>` : `<button class="btn-action" id="btn-fight-rival">대결!</button>`}</div></div>
           <div class="snapshot-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:12px;">📤 친구 스냅샷 대결</strong><button class="btn-top" id="btn-copy-snap">내 코드 복사</button></div><input class="snapshot-input" id="snap-my-code" readonly value="${myCode}" /><div style="display:flex;gap:6px;"><input class="snapshot-input" id="snap-friend-input" style="min-width:0;" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="친구 코드 붙여넣기" /><button class="btn-action secondary" style="width:auto;white-space:nowrap;" id="btn-vs-snap">VS</button></div></div>
@@ -1672,11 +1611,7 @@
         `;
         document.getElementById("btn-new-rival").onclick = () => { state.rival = generateRivalDojang(); saveState(); renderTab(); };
         const skipBtn = document.getElementById("btn-skip-rival-cd");
-        if (skipBtn) skipBtn.onclick = () => {
-          if (state.gold < SKIP_CD_GOLD_COST) return;
-          state.gold -= SKIP_CD_GOLD_COST; state.rivalCooldownEnd = 0;
-          DojoAudio.playSfx("buy"); showToast("⚡ 쿨타임 해제!"); saveState(); renderAll();
-        };
+        if (skipBtn) skipBtn.onclick = () => { if (state.gold < SKIP_CD_GOLD_COST) return; state.gold -= SKIP_CD_GOLD_COST; state.rivalCooldownEnd = 0; DojoAudio.playSfx("buy"); showToast("⚡ 쿨타임 해제!"); saveState(); renderAll(); };
         const fBtn = document.getElementById("btn-fight-rival");
         if (fBtn) fBtn.onclick = () => {
           state.rivalCooldownEnd = Date.now() + 35000;
@@ -1688,39 +1623,31 @@
         };
         document.getElementById("btn-copy-snap").onclick = () => {
           const myInput = document.getElementById("snap-my-code");
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(myCode).then(() => { DojoAudio.playSfx("buy"); showToast("📋 내 스냅샷 코드 복사 완료!"); }).catch(() => { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } });
-          } else { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } }
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(myCode).then(() => { DojoAudio.playSfx("buy"); showToast("📋 내 스냅샷 코드 복사 완료!"); }).catch(() => { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } });
+          else { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } }
         };
         document.getElementById("btn-vs-snap").onclick = () => {
           try {
             const fr = decodeSnapshot(document.getElementById("snap-friend-input").value);
             const win = myPower >= fr.power;
-            state.gold += win ? 500 : 150;
-            addSeasonPoints(win ? 40 : 10);
+            state.gold += win ? 500 : 150; addSeasonPoints(win ? 40 : 10);
             state.revengeLogs = pushRevengeLog({ type: "스냅샷", name: fr.rank || "친구 도장", power: fr.power, win });
             DojoAudio.playSfx(win ? "win" : "lose");
-            showToast(win ? `⚔️ 스냅샷 승리! (${fmt(fr.power)} vs ${fmt(myPower)}) +500` : `⚔️ 스냅샷 패배! (${fmt(fr.power)} vs ${fmt(myPower)}) +150`);
+            showToast(win ? `⚔️ 스냅샷 승리! +500` : `⚔️ 스냅샷 패배! +150`);
             saveState(); renderAll();
           } catch (err) {
             DojoAudio.playSfx("lose");
-            const msg = err.message === "EMPTY" ? "코드를 먼저 입력하세요" : err.message === "BASE64" ? "코드 형식 오류(공백/깨짐)" : err.message === "JSON" ? "코드 데이터 손상" : "올바른 스냅샷 코드가 아닙니다";
+            const msg = err.message === "EMPTY" ? "코드를 먼저 입력하세요" : err.message === "BASE64" ? "코드 형식 오류" : err.message === "JSON" ? "코드 데이터 손상" : "올바른 스냅샷 코드가 아닙니다";
             showToast(msg);
           }
         };
-        container.querySelectorAll("[data-revenge-power]").forEach(btn => {
-          btn.onclick = () => {
-            const targetPower = Number(btn.dataset.revengePower || 0);
-            const targetName = btn.dataset.revengeName || "상대 도장";
-            const win = myPower >= targetPower;
-            const bonus = win ? 550 : 150;
-            state.gold += bonus;
-            if (win) { state.rivalWins++; addSeasonPoints(45); }
-            state.revengeLogs = pushRevengeLog({ type: "리벤지", name: targetName, power: targetPower, win });
-            DojoAudio.playSfx(win ? "win" : "lose");
-            showToast(win ? `🔥 ${targetName} 리벤지 승리! +${fmt(bonus)}` : `💀 ${targetName} 리벤지 패배! +${fmt(bonus)}`);
-            saveState(); renderAll();
-          };
+        container.querySelectorAll("[data-revenge-power]").forEach(btn => btn.onclick = () => {
+          const targetPower = Number(btn.dataset.revengePower || 0), targetName = btn.dataset.revengeName || "상대 도장";
+          const win = myPower >= targetPower, bonus = win ? 550 : 150;
+          state.gold += bonus; if (win) { state.rivalWins++; addSeasonPoints(45); }
+          state.revengeLogs = pushRevengeLog({ type: "리벤지", name: targetName, power: targetPower, win });
+          DojoAudio.playSfx(win ? "win" : "lose"); showToast(win ? `🔥 ${targetName} 리벤지 승리! +${fmt(bonus)}` : `💀 ${targetName} 리벤지 패배! +${fmt(bonus)}`);
+          saveState(); renderAll();
         });
       } else if (state.activeTab === "facility") {
         container.innerHTML = `<div class="card-grid">` + FACILITIES.map(f => { const lv = state.facilities[f.id] || 0, cost = getFacilityCost(f); return `<div class="item-card"><div class="item-title"><span>${f.name}</span><span>Lv.${lv}/${f.max}</span></div><div class="item-desc">${f.desc}</div><button class="btn-action secondary" data-buy-facility="${f.id}" ${lv >= f.max || state.gold < cost ? "disabled" : ""}>강화 (${fmt(cost)})</button></div>`; }).join("") + `<div class="item-card highlight"><div class="item-title"><span>🎉 도장 이벤트</span><span>명성 +15</span></div><button class="btn-action gold sink" id="btn-host-event" ${state.gold < EVENT_GOLD_COST ? "disabled" : ""}>개최 (${fmt(EVENT_GOLD_COST)})</button></div></div>`;
@@ -1735,68 +1662,33 @@
         container.querySelectorAll("[data-tourney]").forEach(btn => btn.onclick = () => { const t = TOURNAMENTS.find(x => x.id === btn.dataset.tourney), tNow = Date.now(); state.cooldowns[t.id] = tNow + t.cooldown * 1000; if (Math.random() * 100 < getWinChance(t)) { const bonus = Math.round(t.reward * getFameMultiplier()); state.gold += bonus; state.fame += t.fame; addSeasonPoints(t.fame * 2); state.trophies.unshift({ tourney: t.name }); DojoAudio.playSfx("win"); showToast(`🏆 우승! +${fmt(bonus)}`); } else { state.gold += Math.round(t.reward * 0.2); DojoAudio.playSfx("lose"); showToast("아쉬운 패배"); } saveState(); renderAll(); });
       } else if (state.activeTab === "online") {
         const od = window.OnlineDojang || { rows: [], lastSyncError: "", getNickname: () => "관원" };
-        const myNick = od.getNickname();
-        const myPower = getProgramPower();
-        const flags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0");
+        const myNick = od.getNickname(), myPower = getProgramPower(), flags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0");
         const rowsHtml = (od.rows && od.rows.length)
           ? od.rows.map((r, idx) => {
               const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
               const rPower = Number(r.power || 0);
               const warn = Number(r.antiCheatFlags || 0) > 0 ? ` <span style="color:#b63426;font-size:10px;">(⚠️감지 ${r.antiCheatFlags})</span>` : "";
-              return `
-                <div class="member-row">
-                  <div>
-                    <strong>${medal} ${r.nickname || "관원"}</strong>${warn}<br />
-                    <span style="color:#6c533c;font-size:11px;">${r.rankTitle || "동네 태권도장"} · 최고 ${r.highestBelt || "흰띠"} · 전투력 ${fmt(rPower)}</span>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="belt-badge" style="background:#fff4d6;color:#3d2616;">${fmt(r.seasonPoints || 0)}pt</span>
-                    <button class="btn-top" data-online-vs="${rPower}" data-online-nick="${r.nickname || "상대"}">대결</button>
-                  </div>
-                </div>
-              `;
+              return `<div class="member-row"><div><strong>${medal} ${r.nickname || "관원"}</strong>${warn}<br /><span style="color:#6c533c;font-size:11px;">${r.rankTitle || "동네 태권도장"} · 최고 ${r.highestBelt || "흰띠"} · 전투력 ${fmt(rPower)}</span></div><div style="display:flex;align-items:center;gap:6px;"><span class="belt-badge" style="background:#fff4d6;color:#3d2616;">${fmt(r.seasonPoints || 0)}pt</span><button class="btn-top" data-online-vs="${rPower}" data-online-nick="${r.nickname || "상대"}">대결</button></div></div>`;
             }).join("")
           : `<div class="notice-card">아직 등록된 온라인 랭킹이 없거나 Firestore 규칙을 확인해야 합니다.${od.lastSyncError ? `<br /><small style="color:#b63426;">오류: ${od.lastSyncError}</small>` : ""}</div>`;
-
         container.innerHTML = `
           <div class="snapshot-box" style="display:block;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-              <strong style="font-size:13px;">🌐 우리 도장 온라인 랭킹 (Firebase)</strong>
-              <div style="display:flex;gap:6px;">
-                <button class="btn-top" id="btn-online-sync">지금 업로드</button>
-                <button class="btn-top" id="btn-online-refresh">새로고침</button>
-              </div>
-            </div>
-            <div style="display:flex;gap:6px;margin-bottom:6px;">
-              <input class="snapshot-input" id="online-nick-input" style="min-width:0;" maxlength="16" value="${myNick}" placeholder="내 닉네임 (예: 정이든)" />
-              <button class="btn-action secondary" style="width:auto;white-space:nowrap;padding:8px 12px;" id="btn-online-nick-save">닉네임 저장</button>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><strong style="font-size:13px;">🌐 우리 도장 온라인 랭킹 (Firebase)</strong><div style="display:flex;gap:6px;"><button class="btn-top" id="btn-online-sync">지금 업로드</button><button class="btn-top" id="btn-online-refresh">새로고침</button></div></div>
+            <div style="display:flex;gap:6px;margin-bottom:6px;"><input class="snapshot-input" id="online-nick-input" style="min-width:0;" maxlength="16" value="${myNick}" placeholder="내 닉네임" /><button class="btn-action secondary" style="width:auto;white-space:nowrap;padding:8px 12px;" id="btn-online-nick-save">닉네임 저장</button></div>
             <div style="font-size:11px;color:#6c533c;">🛡️ 매크로/오토마우스 의심 감지 횟수: <strong>${flags}</strong>회 · 내 전투력: <strong>${fmt(myPower)}</strong></div>
           </div>
           <div class="member-list">${rowsHtml}</div>
         `;
-
-        document.getElementById("btn-online-sync").onclick = () => window.OnlineDojang && window.OnlineDojang.syncNow();
-        document.getElementById("btn-online-refresh").onclick = () => window.OnlineDojang && window.OnlineDojang.refresh();
-        document.getElementById("btn-online-nick-save").onclick = () => {
-          const val = document.getElementById("online-nick-input").value;
-          if (window.OnlineDojang) window.OnlineDojang.setNickname(val);
-        };
-        container.querySelectorAll("[data-online-vs]").forEach(btn => {
-          btn.onclick = () => {
-            const targetPower = Number(btn.dataset.onlineVs || 0);
-            const targetNick = btn.dataset.onlineNick || "상대";
-            const win = myPower >= targetPower;
-            const bonus = win ? 500 : 150;
-            state.gold += bonus;
-            addSeasonPoints(win ? 40 : 10);
-            state.revengeLogs = pushRevengeLog({ type: "온라인", name: targetNick, power: targetPower, win });
-            DojoAudio.playSfx(win ? "win" : "lose");
-            showToast(win ? `⚔️ ${targetNick} 도장 승리! +${fmt(bonus)}` : `⚔️ ${targetNick} 도장 패배! +${fmt(bonus)}`);
-            saveState();
-            renderAll();
-            if (window.OnlineDojang) window.OnlineDojang.syncNow();
-          };
+        document.getElementById("btn-online-sync").onclick = () => window.OnlineDojang?.syncNow();
+        document.getElementById("btn-online-refresh").onclick = () => window.OnlineDojang?.refresh();
+        document.getElementById("btn-online-nick-save").onclick = () => window.OnlineDojang?.setNickname(document.getElementById("online-nick-input").value);
+        container.querySelectorAll("[data-online-vs]").forEach(btn => btn.onclick = () => {
+          const targetPower = Number(btn.dataset.onlineVs || 0), targetNick = btn.dataset.onlineNick || "상대";
+          const win = myPower >= targetPower, bonus = win ? 500 : 150;
+          state.gold += bonus; addSeasonPoints(win ? 40 : 10);
+          state.revengeLogs = pushRevengeLog({ type: "온라인", name: targetNick, power: targetPower, win });
+          DojoAudio.playSfx(win ? "win" : "lose"); showToast(win ? `⚔️ ${targetNick} 도장 승리! +${fmt(bonus)}` : `⚔️ ${targetNick} 도장 패배! +${fmt(bonus)}`);
+          saveState(); renderAll(); window.OnlineDojang?.syncNow();
         });
       } else if (state.activeTab === "notice") {
         container.innerHTML = `<div class="notice-card"><h3 class="notice-heading">📢 [업데이트] 12월 24일 실명 전환 안내</h3><div class="notice-meta">2026년 12월 24일(목요일)</div><table class="notice-table"><thead><tr><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>정지후</td><td>정유준</td></tr><tr><td>송태양</td><td>송민호</td></tr></tbody></table><div class="notice-warning">🔒 초대된 친구 전용 · 외부 유포 금지</div></div>`;
@@ -1866,10 +1758,8 @@
         else if (hits >= 2) smashBtn.classList.add("crack-1");
         DojoAudio.playSfx("smash");
         if (hits >= 15) {
-          clearInterval(timerId);
-          state.gold += bonusGold; state.sp += 45; addSeasonPoints(20);
-          popup.classList.remove("show"); eventActive = false;
-          triggerSealStamp("격파 완료", `+${fmt(bonusGold)}`);
+          clearInterval(timerId); state.gold += bonusGold; state.sp += 45; addSeasonPoints(20);
+          popup.classList.remove("show"); eventActive = false; triggerSealStamp("격파 완료", `+${fmt(bonusGold)}`);
           DojoAudio.playSfx("win"); showToast(`💥 완파! +${fmt(bonusGold)}`); saveState(); renderAll();
         }
       };
@@ -1878,24 +1768,18 @@
     function renderHofModal() {
       const mvp = getMvpAthlete();
       const titleHtml = TITLES_POOL.map(t => {
-        const unlocked = state.unlockedTitles.includes(t.id);
-        const equipped = state.equippedTitleId === t.id;
+        const unlocked = state.unlockedTitles.includes(t.id), equipped = state.equippedTitleId === t.id;
         return `<div class="ach-item ${unlocked ? "done" : ""}"><div><strong>${unlocked ? "🏅" : "🔒"} ${t.name}</strong><br /><span style="color:#6c533c;">${t.buff}</span></div><button class="btn-top" data-equip-title="${t.id}" ${!unlocked ? "disabled" : ""}>${!unlocked ? "미획득" : equipped ? "장착중" : "장착"}</button></div>`;
       }).join("");
-
       document.getElementById("hof-body").innerHTML = `
         <div class="hof-stat">🏅 ${getDojangRank().title} (배율 x${getAchievementBonus().toFixed(2)}) · 출석 스트릭 ${state.streakDays}일</div>
         <div class="hof-stat">🔥 시즌 ${fmt(state.seasonPoints)}pt · MVP ${mvp.name}</div>
-        <div style="font-size:12px;font-weight:900;margin:6px 0 4px;">장착 칭호</div>
-        ${titleHtml}
+        <div style="font-size:12px;font-weight:900;margin:6px 0 4px;">장착 칭호</div>${titleHtml}
         <div style="font-size:12px;font-weight:900;margin:8px 0 4px;">배지 덱 (최대 2개)</div>
         <div class="deck-slots">${[0, 1].map(i => { const ach = ACHIEVEMENTS.find(a => a.id === state.equippedBadges[i]); return `<div class="deck-slot">슬롯 ${i + 1}: ${ach ? ach.name : "비어 있음"}</div>`; }).join("")}</div>
         ${ACHIEVEMENTS.map(a => { const ok = a.check(state), eq = state.equippedBadges.includes(a.id); return `<div class="ach-item ${ok ? "done" : ""}"><div><strong>${ok ? "✅" : "⬜"} ${a.name}</strong><br /><span style="color:#6c533c;">${a.buff}</span></div><button class="btn-top" data-equip-badge="${a.id}" ${!ok ? "disabled" : ""}>${!ok ? "미달성" : eq ? "해제" : "장착"}</button></div>`; }).join("")}
       `;
-      document.querySelectorAll("[data-equip-title]").forEach(btn => btn.onclick = () => {
-        state.equippedTitleId = btn.dataset.equipTitle;
-        DojoAudio.playSfx("buy"); saveState(); renderAll(); renderHofModal();
-      });
+      document.querySelectorAll("[data-equip-title]").forEach(btn => btn.onclick = () => { state.equippedTitleId = btn.dataset.equipTitle; DojoAudio.playSfx("buy"); saveState(); renderAll(); renderHofModal(); });
       document.querySelectorAll("[data-equip-badge]").forEach(btn => btn.onclick = () => {
         const id = btn.dataset.equipBadge;
         if (state.equippedBadges.includes(id)) state.equippedBadges = state.equippedBadges.filter(x => x !== id);
@@ -1915,42 +1799,24 @@
       try {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "taekwondo_dojang_backup.json";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        DojoAudio.playSfx("buy");
-        showToast("💾 JSON 백업 파일이 저장되었습니다!");
-      } catch {
-        showToast("백업 내보내기에 실패했습니다.");
-      }
+        const a = document.createElement("a"); a.href = url; a.download = "taekwondo_dojang_backup.json";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        DojoAudio.playSfx("buy"); showToast("💾 JSON 백업 파일이 저장되었습니다!");
+      } catch { showToast("백업 내보내기에 실패했습니다."); }
     };
-    document.getElementById("btn-import-json").onclick = () => {
-      document.getElementById("input-import-json").click();
-    };
+    document.getElementById("btn-import-json").onclick = () => document.getElementById("input-import-json").click();
     document.getElementById("input-import-json").onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
           if (!parsed || typeof parsed.gold !== "number" || !Array.isArray(parsed.recruitedIndices)) throw new Error("invalid");
           localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
-          state = loadState();
-          spritePositions = {};
-          comboCount = 0;
-          DojoAudio.playSfx("win");
-          showToast("✅ JSON 백업 복원 완료!");
-          document.getElementById("modal-settings").classList.remove("show");
-          renderAll();
-        } catch {
-          DojoAudio.playSfx("lose");
-          showToast("올바른 JSON 백업 파일이 아닙니다.");
-        }
+          state = loadState(); spritePositions = {}; comboCount = 0;
+          DojoAudio.playSfx("win"); showToast("✅ JSON 백업 복원 완료!");
+          document.getElementById("modal-settings").classList.remove("show"); renderAll();
+        } catch { DojoAudio.playSfx("lose"); showToast("올바른 JSON 백업 파일이 아닙니다."); }
         e.target.value = "";
       };
       reader.readAsText(file);
@@ -1991,7 +1857,6 @@
     window.addSeasonPoints = addSeasonPoints;
   </script>
 
-  <!-- Firebase Online Leaderboard & Anti-AutoClick Guard -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
@@ -2015,55 +1880,39 @@
     function getDeviceId() {
       const key = "tae_online_uid_v16";
       let uid = localStorage.getItem(key);
-      if (!uid) {
-        uid = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
-        localStorage.setItem(key, uid);
-      }
+      if (!uid) { uid = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36); localStorage.setItem(key, uid); }
       return uid;
     }
 
     function getNickname() {
       const saved = localStorage.getItem("tae_online_nick_v16");
       if (saved && saved.trim()) return saved.trim().slice(0, 16);
-      const fallback = (window.state && Array.isArray(window.state.names) && window.state.names[0]) ? window.state.names[0] : "관원";
-      return fallback;
+      return (window.state?.names?.[0]) || "관원";
     }
 
     async function syncMyRanking(forceToast = false) {
       if (!window.state) return;
-      const uid = getDeviceId();
-      const nick = getNickname();
-      const s = window.state;
-      const power = typeof window.getProgramPower === "function" ? window.getProgramPower() : 0;
-      const rankTitle = typeof window.getDojangRank === "function" ? window.getDojangRank().title : "동네 태권도장";
-      const beltObj = typeof window.getBelt === "function" ? window.getBelt(s.highestBeltIdx || 0) : { poom: "흰띠" };
+      const uid = getDeviceId(), nick = getNickname(), s = window.state;
+      const power = window.getProgramPower?.() ?? 0;
+      const rankTitle = window.getDojangRank?.().title ?? "동네 태권도장";
+      const beltObj = window.getBelt?.(s.highestBeltIdx || 0) ?? { poom: "흰띠" };
       const antiCheatFlags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0");
-
       const payload = {
-        uid,
-        nickname: nick,
-        rankTitle,
-        highestBelt: beltObj.poom || "흰띠",
+        uid, nickname: nick, rankTitle, highestBelt: beltObj.poom || "흰띠",
         power: Math.max(0, Math.min(9999999, Math.floor(power))),
         fame: Math.max(0, Math.min(9999999, Math.floor(s.fame || 0))),
         seasonPoints: Math.max(0, Math.min(9999999, Math.floor(s.seasonPoints || 0))),
         recruited: Array.isArray(s.recruitedIndices) ? s.recruitedIndices.length : 1,
         rivalWins: Math.max(0, Math.floor(s.rivalWins || 0)),
-        antiCheatFlags,
-        updatedAt: serverTimestamp()
+        antiCheatFlags, updatedAt: serverTimestamp()
       };
-
       try {
         await setDoc(doc(db, COLLECTION_NAME, uid), payload, { merge: true });
         window.OnlineDojang.lastSyncError = "";
-        if (forceToast && typeof window.showToast === "function") {
-          window.showToast("🌐 온라인 랭킹 동기화 완료!");
-        }
+        if (forceToast) window.showToast?.("🌐 온라인 랭킹 동기화 완료!");
       } catch (err) {
-        window.OnlineDojang.lastSyncError = (err && err.message) ? err.message : "Firestore 연결 실패";
-        if (forceToast && typeof window.showToast === "function") {
-          window.showToast("⚠️ 랭킹 업로드 실패 (Firestore 규칙 확인)");
-        }
+        window.OnlineDojang.lastSyncError = err?.message || "Firestore 연결 실패";
+        if (forceToast) window.showToast?.("⚠️ 랭킹 업로드 실패 (Firestore 규칙 확인)");
       }
     }
 
@@ -2076,23 +1925,14 @@
         window.OnlineDojang.rows = rows;
         window.OnlineDojang.lastSyncError = "";
       } catch (err) {
-        window.OnlineDojang.lastSyncError = (err && err.message) ? err.message : "Firestore 읽기 실패";
+        window.OnlineDojang.lastSyncError = err?.message || "Firestore 읽기 실패";
       }
-      if (window.state && window.state.activeTab === "online" && typeof window.renderTab === "function") {
-        window.renderTab();
-      }
+      if (window.state?.activeTab === "online") window.renderTab?.();
     }
 
     window.OnlineDojang = {
-      rows: [],
-      lastSyncError: "",
-      getNickname,
-      setNickname(name) {
-        const clean = String(name || "").trim().slice(0, 16);
-        if (!clean) return;
-        localStorage.setItem("tae_online_nick_v16", clean);
-        syncMyRanking(true).then(fetchTopRankings);
-      },
+      rows: [], lastSyncError: "", getNickname,
+      setNickname(name) { const clean = String(name || "").trim().slice(0, 16); if (!clean) return; localStorage.setItem("tae_online_nick_v16", clean); syncMyRanking(true).then(fetchTopRankings); },
       syncNow: () => syncMyRanking(true).then(fetchTopRankings),
       refresh: fetchTopRankings
     };
@@ -2109,15 +1949,12 @@
         if (clickIntervals.length > 12) clickIntervals.shift();
         if (clickIntervals.length >= 8) {
           const avg = clickIntervals.reduce((a, b) => a + b, 0) / clickIntervals.length;
-          const variance = clickIntervals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / clickIntervals.length;
-          const stdDev = Math.sqrt(variance);
+          const stdDev = Math.sqrt(clickIntervals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / clickIntervals.length);
           if (avg < 45 && stdDev < 4) {
             const flags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0") + 1;
             localStorage.setItem("tae_autoclick_flags_v16", String(flags));
             if (window.comboCount) window.comboCount = 0;
-            if (typeof window.showToast === "function") {
-              window.showToast("🛡️ 매크로/오토마우스 의심 감지! 콤보 초기화");
-            }
+            window.showToast?.("🛡️ 매크로/오토마우스 의심 감지! 콤보 초기화");
             clickIntervals.length = 0;
           }
         }
@@ -2125,12 +1962,8 @@
       lastStageClick = now;
     }, true);
 
-    setTimeout(() => {
-      syncMyRanking(false).then(fetchTopRankings);
-    }, 1500);
-    setInterval(() => {
-      syncMyRanking(false).then(fetchTopRankings);
-    }, 30000);
+    setTimeout(() => syncMyRanking(false).then(fetchTopRankings), 1500);
+    setInterval(() => syncMyRanking(false).then(fetchTopRankings), 30000);
   </script>
 </body>
 </html>
