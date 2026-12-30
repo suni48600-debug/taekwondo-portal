@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>태권도장 키우기 v16 · Mobile (Animation)</title>
+  <style>
+    :root {
+      --wood-dark: #3d2616;
+      --wood-mid: #6e4728;
+      --hanji: #f7efe0;
+      --hanji-deep: #eadbc0;
+      --ink: #241911;
+      --muted: #6c533c;
+      --gold: #c9962b;
+      --gold-bright: #f2cf70;
+      --cinnabar: #b63426;
+      --indigo: #244b7a;
+      --shadow: 0 10px 24px rgba(27, 16, 8, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #24160c;
+      color: var(--ink);
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100svh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto minmax(260px, 1fr) auto;
+      background: var(--hanji);
+      box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: calc(6px + env(safe-area-inset-top)) 7px 6px;
+      background: linear-gradient(180deg, #3c2414, #26160c);
+      color: #fff6e3;
+      border-bottom: 2px solid var(--gold);
+      z-index: 10;
+    }
+
+    .top-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 3px;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .stats-group::-webkit-scrollbar { display: none; }
+
+    .stats-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats-sub::-webkit-scrollbar { display: none; }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex: 0 0 auto;
+      background: rgba(242, 207, 112, 0.14);
+      border: 1px solid rgba(242, 207, 112, 0.42);
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stat-pill.compact { padding: 2px 6px; font-size: 9.5px; }
+
+    .stat-pill.exam-open {
+      background: rgba(47, 158, 68, 0.35);
+      border-color: #8ce99a;
+      color: #d3f9d8;
+    }
+
+    .stat-pill.combo-hot {
+      background: rgba(182, 52, 38, 0.65);
+      border-color: var(--gold-bright);
+      color: #fff3bf;
+      box-shadow: 0 0 10px rgba(242, 207, 112, 0.4);
+    }
+
+    .stat-pill .sub { font-size: 9px; color: var(--gold-bright); font-weight: 600; }
+
+    .belt-badge, .trait-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      border: 1px solid rgba(36, 25, 17, 0.25);
+      white-space: nowrap;
+    }
+
+    .trait-badge.common { background: #efe6d5; color: #4c3b2c; }
+    .trait-badge.rare { background: #dcebfa; color: #194d7a; border-color: #74a9d8; }
+    .trait-badge.epic { background: #ece2ff; color: #5f3dc4; border-color: #b197fc; }
+    .trait-badge.legend { background: #fff0bd; color: #9c2b14; border-color: var(--gold); }
+
+    .top-actions { display: flex; gap: 3px; flex: 0 0 auto; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      touch-action: manipulation;
+      transition: transform 0.07s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1.5px) scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-top {
+      background: linear-gradient(180deg, #f8e7c4, #dfc188);
+      color: #2c1a0e;
+      padding: 4px 7px;
+      min-height: 28px;
+      font-size: 10px;
+      border: 1.5px solid #9f7422;
+      box-shadow: 0 2px 0 #7a5514;
+      white-space: nowrap;
+    }
+
+    .dojang-stage {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 36dvh;
+      background: linear-gradient(180deg, #efe2c6 0%, #e1cda8 46%, #9a693d 46%, #7d5029 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dojang-stage.tier-gu {
+      background: linear-gradient(180deg, #f4e6c7 0%, #e6d0a4 46%, #8d5c33 46%, #6e4422 100%);
+    }
+    .dojang-stage.tier-si {
+      background: linear-gradient(180deg, #f8eccf 0%, #ebd39f 46%, #7e4f28 46%, #5c3719 100%);
+    }
+    .dojang-stage.tier-national {
+      background: linear-gradient(180deg, #fff3d6 0%, #efd699 46%, #6b3f1d 46%, #4a2910 100%);
+    }
+
+    .dojang-stage.skin-crimson .dojang-floor {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,220,220,0.08) 0 36px, rgba(0,0,0,0.08) 36px 72px),
+        linear-gradient(180deg, #8e352b, #5e1d17);
+    }
+    .dojang-stage.skin-dragon .dojang-floor {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,212,59,0.1) 0 36px, rgba(0,0,0,0.09) 36px 72px),
+        linear-gradient(180deg, #273c66, #17233b);
+    }
+    .dojang-stage.skin-sakura .dojang-floor {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,240,248,0.14) 0 36px, rgba(90,35,60,0.07) 36px 72px),
+        linear-gradient(180deg, #9d5b7a, #6c3a52);
+    }
+
+    .dojang-stage.legend-flash {
+      box-shadow: inset 0 0 0 5px var(--gold-bright), inset 0 0 36px rgba(242, 207, 112, 0.85);
+    }
+
+    .dojang-wall {
+      position: relative;
+      height: 36%;
+      min-height: 74px;
+      max-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 5px 7px;
+      border-bottom: 4px solid var(--wood-dark);
+      box-shadow: inset 0 -3px 0 var(--gold);
+    }
+
+    .wall-panel {
+      background: linear-gradient(180deg, #fffcf4, #f4e7cb);
+      border: 2px solid var(--wood-dark);
+      border-radius: 7px;
+      padding: 4px 5px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .wall-panel.rank-gold {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #fffdf4, #f8e3a1);
+    }
+
+    .motto-box { font-weight: 900; color: var(--ink); letter-spacing: 0.2px; font-size: 9px; line-height: 1.25; }
+    .motto-title { font-size: 8px; color: var(--cinnabar); letter-spacing: 1.5px; margin-bottom: 1px; }
+
+    .taegeukgi {
+      flex: 0 0 auto;
+      width: 58px;
+      height: 38px;
+      background: #ffffff;
+      border: 1.5px solid #2b1d12;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.2);
+    }
+
+    .taegeuk-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #cd2e3a 50%, #0047a0 50%);
+      transform: rotate(33deg);
+      position: relative;
+    }
+
+    .taegeuk-circle::before,
+    .taegeuk-circle::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .taegeuk-circle::before { left: 0; background: #cd2e3a; }
+    .taegeuk-circle::after { right: 0; background: #0047a0; }
+
+    .trigram { position: absolute; width: 9px; height: 5px; display: flex; flex-direction: column; justify-content: space-between; }
+    .trigram span { display: block; height: 1.4px; background: #111; }
+    .trigram.tl { top: 4px; left: 4px; transform: rotate(-55deg); }
+    .trigram.tr { top: 4px; right: 4px; transform: rotate(55deg); }
+    .trigram.bl { bottom: 4px; left: 4px; transform: rotate(55deg); }
+    .trigram.br { bottom: 4px; right: 4px; transform: rotate(-55deg); }
+
+    .wall-sign { font-size: 9.5px; font-weight: 900; color: var(--wood-dark); line-height: 1.2; }
+    .wall-sign span { display: block; font-size: 8.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .title-chip {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #2b1a0e;
+      color: var(--gold-bright);
+      font-size: 8px;
+      font-weight: 800;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dojang-floor {
+      position: relative;
+      flex: 1;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 36px, rgba(0,0,0,0.06) 36px 72px),
+        linear-gradient(180deg, #b88251, #936034);
+      overflow: hidden;
+    }
+
+    .floor-mat {
+      position: absolute;
+      inset: 6px 8px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(36,75,122,0.85) 50%, rgba(182,52,38,0.85) 50%);
+      border: 2.5px solid var(--gold-bright);
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.25);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .floor-mat.fever-mid { border-color: #ff922b; box-shadow: inset 0 0 20px rgba(255, 146, 43, 0.55); }
+    .floor-mat.fever-max { border-color: #fff3bf; box-shadow: inset 0 0 24px rgba(255, 212, 59, 0.7); }
+    .floor-mat.aura-gold { animation: goldenAuraPulse 1.1s ease-in-out infinite alternate; }
+    @keyframes goldenAuraPulse {
+      from {
+        border-color: #ffe066;
+        box-shadow: inset 0 0 22px rgba(255, 212, 59, 0.55), 0 0 14px rgba(255, 212, 59, 0.45);
+      }
+      to {
+        border-color: #fff9db;
+        box-shadow: inset 0 0 38px rgba(255, 236, 153, 0.95), 0 0 28px rgba(242, 207, 112, 0.95);
+      }
+    }
+
+    .click-hint {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 21, 12, 0.82);
+      color: var(--gold-bright);
+      border: 1px solid rgba(242, 207, 112, 0.45);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 5;
+      max-width: calc(100% - 14px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .student-sprite {
+      position: absolute;
+      width: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
+      z-index: 4;
+    }
+
+    .student-avatar { font-size: 24px; line-height: 1; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.28)); transition: transform 0.14s ease, filter 0.2s ease; }
+    .student-sprite.kicking .student-avatar { transform: scale(1.26) rotate(-18deg) translateY(-6px); }
+    .student-sprite.aura-gold .student-avatar {
+      filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.98)) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28));
+    }
+    .student-sprite.skin-crimson .student-avatar {
+      filter: drop-shadow(0 0 8px rgba(255, 77, 77, 0.95)) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28));
+    }
+    .student-sprite.skin-dragon .student-avatar {
+      filter: drop-shadow(0 0 9px rgba(77, 171, 247, 0.95)) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28));
+    }
+    .student-sprite.skin-sakura .student-avatar {
+      filter: drop-shadow(0 0 8px rgba(247, 131, 172, 0.95)) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28));
+    }
+    .student-belt-dot { width: 28px; height: 5px; border-radius: 3px; margin-top: -2px; border: 1px solid rgba(0,0,0,0.45); }
+
+    .student-name {
+      margin-top: 2px;
+      background: rgba(255, 250, 238, 0.96);
+      color: var(--ink);
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(61, 38, 22, 0.35);
+      white-space: nowrap;
+    }
+
+    .student-sprite.ace .student-name { background: #ffe066; border-color: #9f7422; }
+    .student-sprite.demo .student-name { box-shadow: 0 0 0 1.5px var(--indigo); }
+    .student-sprite.master .student-name { background: #231912; color: var(--gold-bright); border-color: var(--gold); }
+
+    .speech-bubble {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fffdf7;
+      color: var(--ink);
+      border: 1.5px solid var(--wood-dark);
+      border-radius: 9px;
+      padding: 2px 7px;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 7px rgba(0,0,0,0.2);
+      z-index: 9;
+      animation: popBubble 0.22s ease-out;
+    }
+    @keyframes popBubble {
+      from { opacity: 0; transform: translateX(-50%) scale(0.72); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    .float-fx {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fff3b0;
+      text-shadow: 0 2px 0 #5b1d12, 0 0 8px rgba(0,0,0,0.45);
+      animation: floatUp 0.85s ease-out forwards;
+      z-index: 12;
+      white-space: nowrap;
+    }
+
+    .kick-ring {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3.5px solid var(--gold-bright);
+      transform: translate(-50%, -50%) scale(0.3);
+      pointer-events: none;
+      animation: ringExpand 0.38s ease-out forwards;
+      z-index: 11;
+    }
+
+    .kick-ring.fever-mid { border-color: #ff922b; }
+    .kick-ring.fever-max { border-color: #ff4d4d; box-shadow: 0 0 12px #ffd43b; }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -130%) scale(1.1); }
+    }
+    @keyframes ringExpand { to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+
+    .seal-stamp-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 250;
+      opacity: 0;
+    }
+    .seal-stamp-overlay.show {
+      animation: sealDropImpact 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .seal-stamp-badge {
+      padding: 14px 28px;
+      border-radius: 16px;
+      border: 4px solid #ffd43b;
+      background: radial-gradient(circle, rgba(182, 52, 38, 0.96), rgba(110, 22, 15, 0.96));
+      color: #fff8e1;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(255, 224, 102, 0.5);
+      text-align: center;
+    }
+    .seal-stamp-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11.5px;
+      letter-spacing: 1px;
+      color: #ffe066;
+    }
+    @keyframes sealDropImpact {
+      0% { opacity: 0; transform: translateY(-200px) scale(2.1) rotate(-14deg); }
+      28% { opacity: 1; transform: translateY(0) scale(0.95) rotate(-5deg); }
+      42% { opacity: 1; transform: translateY(4px) scale(1.06) rotate(-4deg); }
+      75% { opacity: 1; transform: translateY(0) scale(1) rotate(-4deg); }
+      100% { opacity: 0; transform: translateY(-16px) scale(1.12) rotate(-4deg); }
+    }
+
+    .bottom-dock {
+      background: linear-gradient(180deg, #fbf4e6, #f2e4ca);
+      border-top: 2.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      height: 50dvh;
+      min-height: 280px;
+      max-height: 52dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tab-bar {
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      background: linear-gradient(180deg, #e7d4b2, #d8c096);
+      border-bottom: 2px solid #9e7639;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      flex: 0 0 auto;
+      padding: 9px 10px;
+      min-height: 36px;
+      border-radius: 0;
+      background: transparent;
+      color: #432b18;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-right: 1px solid rgba(90, 58, 28, 0.22);
+      white-space: nowrap;
+    }
+
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active {
+      background: var(--hanji);
+      color: var(--cinnabar);
+      box-shadow: inset 0 3px 0 var(--cinnabar);
+    }
+
+    .tab-btn.has-new::after {
+      content: "NEW";
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      background: #d92d20;
+      color: #fff;
+      font-size: 7px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 999px;
+    }
+
+    .tab-content { padding: 8px 9px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+    .card-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+
+    .item-card {
+      background: linear-gradient(180deg, #fffdf9, #faf2e3);
+      border: 2px solid #cdb38a;
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 3px 0 rgba(110, 71, 40, 0.14);
+    }
+
+    .item-card.highlight { border-color: var(--gold); background: linear-gradient(180deg, #fffef6, #fbf0cf); }
+    .item-title { font-size: 12.5px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .item-desc { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+
+    .btn-action {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 9px;
+      background: linear-gradient(180deg, #cb4332, #a32c1e);
+      color: #fff8ea;
+      font-size: 11px;
+      box-shadow: 0 3px 0 #6e1c13;
+    }
+    .btn-action.secondary { background: linear-gradient(180deg, #2d5d96, #1d426e); box-shadow: 0 3px 0 #122945; }
+    .btn-action.gold { background: linear-gradient(180deg, #dfb03c, #b7851b); color: #24160b; box-shadow: 0 3px 0 #7b570d; }
+    .btn-action.kukkiwon { background: linear-gradient(180deg, #283248, #161d2b); color: var(--gold-bright); box-shadow: 0 3px 0 #0b0f17; }
+    .btn-action.sink { border: 1.5px solid var(--gold-bright); }
+
+    .belt-banner, .age-box, .rival-box, .snapshot-box {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      box-shadow: 0 2px 0 rgba(61, 38, 22, 0.12);
+    }
+
+    .belt-banner { background: #fff4d6; border: 2px solid var(--gold); }
+    .age-box { background: #e8eff8; border: 2px solid var(--indigo); font-size: 11px; }
+    .rival-box { background: #fdeae7; border: 2px solid var(--cinnabar); }
+    .snapshot-box { background: #f3ece0; border: 2px solid #9d825a; }
+
+    .snapshot-input {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #b89866;
+      font-family: monospace;
+      font-size: 10px;
+      background: #fffdf8;
+      color: var(--ink);
+    }
+
+    .revenge-list { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .revenge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fffdf8;
+      border: 1px solid #d6be96;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+    }
+
+    .gacha-box {
+      background: #fffaf0;
+      border: 2px solid #c9962b;
+      border-radius: 11px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+
+    .skin-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .skin-chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #b89866;
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .skin-chip.active { background: #2b1a0e; color: var(--gold-bright); border-color: var(--gold); }
+
+    .notice-card { background: #fffdf8; border: 2px solid #c9ae82; border-radius: 12px; padding: 11px; line-height: 1.5; margin-bottom: 10px; }
+    .notice-heading { font-size: 13.5px; font-weight: 900; color: var(--cinnabar); margin: 0 0 6px; }
+    .notice-meta { background: #fff4d6; border: 1px solid #dcc28e; border-radius: 9px; padding: 6px 9px; margin: 7px 0; font-size: 11.5px; }
+    .notice-table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 11.5px; }
+    .notice-table th, .notice-table td { border: 1px solid #cdb38a; padding: 6px 7px; text-align: center; }
+    .notice-table th { background: #efe0c4; color: var(--wood-dark); font-weight: 900; }
+    .notice-warning { background: #fdeae7; border: 1.5px solid var(--cinnabar); border-radius: 9px; padding: 7px 9px; font-size: 10.5px; font-weight: 800; color: #8c2319; margin: 7px 0; }
+
+    .member-list { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fffdf8;
+      border: 1.5px solid #d9c19a;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .member-row.selected { border-color: var(--cinnabar); background: #fff0eb; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 6, 0.68);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--hanji);
+      border-top: 3px solid var(--gold);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #d6be96; }
+    .modal-header h2 { margin: 0; font-size: 15px; }
+    .btn-close { background: #e6d3b1; color: #2c1a0e; padding: 6px 11px; font-size: 11px; }
+
+    .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fffdf8; border: 1.5px solid #d6be96; border-radius: 11px; padding: 9px 11px; margin-bottom: 8px; }
+    .sound-label { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+    .sound-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .volume-slider { width: 112px; accent-color: var(--cinnabar); }
+    .toggle-btn { min-width: 68px; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .toggle-btn.on { background: #2f9e44; color: #fff; }
+    .toggle-btn.off { background: #dee2e6; color: #495057; }
+
+    .event-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px; }
+    .event-popup.show { display: flex; }
+    .event-card { background: #fffdf7; border: 3px solid var(--gold); border-radius: 18px; padding: 18px; text-align: center; max-width: 330px; width: 100%; }
+
+    .board-btn {
+      position: relative;
+      overflow: hidden;
+      width: 132px;
+      height: 96px;
+      margin: 10px auto;
+      background: linear-gradient(135deg, #dfb06c, #b57d3b);
+      border: 3.5px solid #6b4319;
+      border-radius: 12px;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 5px 0 #6b4319;
+    }
+    .board-btn::before, .board-btn::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background: #2b1608;
+    }
+    .board-btn.crack-1::before {
+      opacity: 0.9; top: 12%; left: 50%; width: 3px; height: 44%; transform: rotate(12deg);
+    }
+    .board-btn.crack-2::before, .board-btn.crack-2::after { opacity: 0.95; width: 3px; }
+    .board-btn.crack-2::before { top: 4%; left: 48%; height: 92%; transform: rotate(-16deg); }
+    .board-btn.crack-2::after { top: 48%; left: 10%; width: 80%; height: 3px; transform: rotate(9deg); }
+    .board-btn.crack-3 { animation: boardShake 0.14s linear infinite; border-color: #ff4d4d; }
+    .board-btn.crack-3::before, .board-btn.crack-3::after {
+      opacity: 1; background: #fff3bf; box-shadow: 0 0 8px #ff595e;
+    }
+    .board-btn.crack-3::before { top: 0; left: 50%; width: 4px; height: 100%; transform: rotate(-22deg); }
+    .board-btn.crack-3::after { top: 45%; left: 0; width: 100%; height: 4px; transform: rotate(18deg); }
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-4px, 2px) rotate(-2deg); }
+      75% { transform: translate(4px, -2px) rotate(2deg); }
+    }
+
+    .mini-choice-row { display: flex; gap: 6px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .hof-stat { background: #f4e5c8; border: 1px solid #d1b37c; border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; }
+    .deck-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+    .deck-slot { background: #fff2eb; border: 2px dashed var(--cinnabar); border-radius: 9px; padding: 7px 8px; font-size: 10.5px; font-weight: 800; text-align: center; }
+    .ach-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #fffdf8; border: 1px solid #d6be96; margin-bottom: 6px; font-size: 11px; }
+    .ach-item.done { background: #ebfbee; border-color: #69db7c; }
+
+    .toast {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 21, 12, 0.96);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: calc(100% - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <audio id="bgm-audio" loop preload="none"></audio>
+
+  <div class="game-shell">
+    <header class="top-bar">
+      <div class="top-row-main">
+        <div class="stats-group">
+          <div class="stat-pill">🔥 <span id="stat-sp">0</span> <span class="sub" id="stat-sp-click">(+1)</span></div>
+          <div class="stat-pill">💰 <span id="stat-gold">0</span> <span class="sub" id="stat-gps">(+0/초)</span></div>
+          <div class="stat-pill">⭐ <span id="stat-fame">0</span></div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-top" id="btn-fullscreen" title="전체화면">⛶</button>
+          <button class="btn-top" id="btn-open-settings">⚙️</button>
+          <button class="btn-top" id="btn-open-hof">🏆</button>
+        </div>
+      </div>
+      <div class="stats-sub">
+        <div class="stat-pill compact" id="stat-combo">⚡ x1.0</div>
+        <div class="stat-pill compact" id="stat-streak">🔥 0일</div>
+        <div class="stat-pill compact" id="stat-exam">📋 대기</div>
+        <div class="stat-pill compact" id="stat-age-timer">🎂 30:00</div>
+      </div>
+    </header>
+
+    <main class="dojang-stage" id="dojang-stage">
+      <div class="dojang-wall">
+        <div class="wall-panel motto-box">
+          <div class="motto-title">관 훈</div>
+          예의·염치·인내<br />극기·백절불굴
+        </div>
+        <div class="taegeukgi" aria-label="태극기">
+          <div class="trigram tl"><span></span><span></span><span></span></div>
+          <div class="trigram tr"><span></span><span></span><span></span></div>
+          <div class="trigram bl"><span></span><span></span><span></span></div>
+          <div class="trigram br"><span></span><span></span><span></span></div>
+          <div class="taegeuk-circle"></div>
+        </div>
+        <div class="wall-panel wall-sign" id="wall-sign-panel">
+          🥋 <span id="dojang-rank-label" style="display:inline;color:#3d2616;font-size:9.5px;">동네 태권도장</span>
+          <span id="capacity-label">관원 1 / 4명</span>
+          <div class="title-chip" id="equipped-title-chip">칭호: 입문 문하생</div>
+        </div>
+      </div>
+      <div class="dojang-floor" id="dojang-floor">
+        <div class="floor-mat" id="floor-mat"></div>
+        <div id="students-layer"></div>
+        <div class="click-hint">탭해서 연타! 피버 콤보로 기합·수강료 획득</div>
+      </div>
+    </main>
+
+    <section class="bottom-dock">
+      <nav class="tab-bar">
+        <button class="tab-btn active" data-tab="recruit">모집/승급</button>
+        <button class="tab-btn" data-tab="kukkiwon">국기원</button>
+        <button class="tab-btn" data-tab="demo">시범단</button>
+        <button class="tab-btn" data-tab="rival">라이벌</button>
+        <button class="tab-btn" data-tab="facility">시설</button>
+        <button class="tab-btn" data-tab="program">수련</button>
+        <button class="tab-btn" data-tab="tournament">대회</button>
+        <button class="tab-btn" data-tab="online">온라인</button>
+        <button class="tab-btn has-new" data-tab="notice" id="tab-notice-btn">공지</button>
+      </nav>
+      <div class="tab-content" id="tab-content"></div>
+    </section>
+  </div>
+
+  <div class="seal-stamp-overlay" id="seal-stamp-overlay">
+    <div class="seal-stamp-badge" id="seal-stamp-badge">
+      합격<span class="seal-stamp-sub" id="seal-stamp-sub">승급 인장</span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ 게임 설정</h2>
+        <button class="btn-close" data-close="modal-settings">닫기</button>
+      </div>
+      <div class="sound-row">
+        <div>
+          <div class="sound-label">🎵 배경음 (BGM)</div>
+          <div class="sound-sub">국악 타악기·신스 느낌의 도장 BGM</div>
+        </div>
+        <button class="toggle-btn on" id="btn-toggle-bgm">켜짐</button>
+      </div>
+      <div class="sound-row">
+        <div>
+          <div class="sound-label">🎚️ BGM 볼륨</div>
+          <div class="sound-sub"><span id="bgm-vol-label">55%</span></div>
+        </div>
+        <input class="volume-slider" type="range" id="bgm-vol-slider" min="0" max="100" value="55" />
+      </div>
+      <div class="sound-row">
+        <div>
+          <div class="sound-label">🔊 효과음 (SFX)</div>
+          <div class="sound-sub">발차기, 송판 격파, 승급, 합격/실패음</div>
+        </div>
+        <button class="toggle-btn on" id="btn-toggle-sfx">켜짐</button>
+      </div>
+      <div class="sound-row">
+        <div>
+          <div class="sound-label">🎛️ 효과음 볼륨</div>
+          <div class="sound-sub"><span id="sfx-vol-label">80%</span></div>
+        </div>
+        <input class="volume-slider" type="range" id="sfx-vol-slider" min="0" max="100" value="80" />
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:2px solid #d6be96;">
+        <div class="sound-label" style="margin-bottom:6px;">💾 세이브 백업 / 복원 (JSON)</div>
+        <div class="sound-sub" style="margin-bottom:8px;">카톡 인앱 브라우저·기기 변경 시 데이터를 파일로 백업하거나 복원합니다.</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-action secondary" style="flex:1;" id="btn-export-json">JSON 내보내기</button>
+          <button class="btn-action gold" style="flex:1;" id="btn-import-json">JSON 가져오기</button>
+        </div>
+        <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;" />
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn-action" id="btn-reset-game">게임 데이터 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-hof">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🏆 명예의 전당 · 시즌 · 칭호 · 배지</h2>
+        <button class="btn-close" data-close="modal-hof">닫기</button>
+      </div>
+      <div id="hof-body"></div>
+    </div>
+  </div>
+
+  <div class="event-popup" id="event-popup">
+    <div class="event-card" id="event-card"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const athletes = [
+      "정이든", "정유준", "강승후", "박시우", "최현우", "이준서",
+      "송민호", "송태풍", "김하준", "김민준", "우서연", "변지유",
+      "이수아", "김하린", "김지안", "이서현", "박예나", "이다은",
+      "고민준", "신우진", "나태양", "추지한", "추은찬", "강수아",
+      "고다은", "함건우"
+    ];
+
+    const INITIAL_AGES = [
+      14, 13, 13, 13, 12, 14, 13, 11, 11, 13,
+      12, 12, 12, 12, 13, 12, 12, 12,
+      12, 12, 12, 12, 12, 14, 14, 14
+    ];
+
+    const TRAIT_POOL = [
+      { id: "sparring", name: "겨루기 천재", desc: "전투력 +25%", rarity: "rare" },
+      { id: "poomsae", name: "품새 장인", desc: "심사 합격률 +10%", rarity: "rare" },
+      { id: "demo_ace", name: "시범단 에이스", desc: "시범단 효율 2배", rarity: "legend" },
+      { id: "mood", name: "분위기 메이커", desc: "클릭 기합 +15%", rarity: "common" },
+      { id: "effort", name: "성실파", desc: "수강료 수익 +10%", rarity: "common" }
+    ];
+
+    const TITLES_POOL = [
+      { id: "novice", name: "입문 문하생", buff: "기본 칭호", rarity: "common", mult: 1.0 },
+      { id: "kicks", name: "발차기 소년", buff: "클릭 기합 +10%", rarity: "common", spMult: 1.1 },
+      { id: "iron_shin", name: "무쇠 정강이", buff: "전투력 +12%", rarity: "rare", powerMult: 1.12 },
+      { id: "poomsae_master", name: "품새의 혼", buff: "심사 합격률 +8%", rarity: "rare", examBonus: 8 },
+      { id: "golden_dojang", name: "황금 도장 관장", buff: "수강료 +15% · 전투력 +10%", rarity: "legend", goldMult: 1.15, powerMult: 1.1 }
+    ];
+
+    const SKIN_POOL = [
+      { id: "default", name: "기본 도복", cls: "", label: "기본", rarity: "common", goldMult: 1.0, spMult: 1.0 },
+      { id: "crimson", name: "홍염 띠·도복", cls: "skin-crimson", label: "홍염", rarity: "rare", goldMult: 1.08, spMult: 1.05 },
+      { id: "dragon", name: "청룡 기합 이펙트", cls: "skin-dragon", label: "청룡", rarity: "epic", goldMult: 1.12, spMult: 1.12 },
+      { id: "sakura", name: "벚꽃 수련복", cls: "skin-sakura", label: "벚꽃", rarity: "legend", goldMult: 1.2, spMult: 1.15 }
+    ];
+
+    const DEMO_MISSIONS = [
+      { id: "festival", name: "지역 축제 축하 공연", sec: 30, gold: 1200, fame: 18, sp: 120 },
+      { id: "school", name: "초등학교 초청 시범", sec: 45, gold: 2200, fame: 30, sp: 240 },
+      { id: "broadcast", name: "TV 예능 방송 출연", sec: 60, gold: 4500, fame: 55, sp: 450 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "first_p1", name: "첫 1품(단) 배출", buff: "심사 합격률 +6%", check: s => s.highestBeltIdx >= 9 },
+      { id: "demo_3", name: "시범단 3명 이상", buff: "수강료 수익 +8%", check: s => s.demoTeam.length >= 3 },
+      { id: "rival_5", name: "라이벌 도장 5승", buff: "전투력 +10%", check: s => s.rivalWins >= 5 },
+      { id: "recruit_10", name: "관원 10명 달성", buff: "클릭 기합 +12%", check: s => s.recruitedIndices.length >= 10 },
+      { id: "all_recruit", name: "26명 전원 모집", buff: "전체 수익 +15%", check: s => s.recruitedIndices.length >= athletes.length },
+      { id: "grad_1", name: "첫 명예 졸업생", buff: "시즌 점수 +10%", check: s => s.graduates.length >= 1 }
+    ];
+
+    const DOJANG_RANKS = [
+      { fame: 0, title: "동네 태권도장" },
+      { fame: 100, title: "구 대표 도장" },
+      { fame: 300, title: "시 대표 도장" },
+      { fame: 600, title: "국가대표 배출 도장" }
+    ];
+
+    const RIVAL_DOJANG_PREFIX = ["청룡", "백호", "한울", "태산", "명원", "무극", "대성", "금강", "정무", "비룡"];
+    const RIVAL_DOJANG_SUFFIX = ["태권도장", "무예관", "체육관", "도장", "아카데미"];
+    const RIVAL_SURNAMES = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "한", "오", "서"];
+    const RIVAL_GIVEN_NAMES = ["민준", "서준", "도윤", "예준", "지호", "서연", "지우", "하은", "수빈", "채원", "유진", "시은"];
+
+    const BELTS = [
+      { key: "white",  poom: "흰띠",      dan: "흰띠",      bg: "#f8f9fa", fg: "#222222", spCost: 0,     mult: 1.0,  kukkiwon: false },
+      { key: "yellow", poom: "노란띠",    dan: "노란띠",    bg: "#ffd43b", fg: "#423300", spCost: 120,   mult: 1.15, kukkiwon: false },
+      { key: "green",  poom: "초록띠",    dan: "초록띠",    bg: "#40c057", fg: "#ffffff", spCost: 280,   mult: 1.3,  kukkiwon: false },
+      { key: "blue",   poom: "파란띠",    dan: "파란띠",    bg: "#339af0", fg: "#ffffff", spCost: 550,   mult: 1.5,  kukkiwon: false },
+      { key: "purple", poom: "보라띠",    dan: "보라띠",    bg: "#845ef7", fg: "#ffffff", spCost: 950,   mult: 1.7,  kukkiwon: false },
+      { key: "night",  poom: "밤띠",      dan: "밤띠",      bg: "#5c3a21", fg: "#ffe8cc", spCost: 1500,  mult: 1.9,  kukkiwon: false },
+      { key: "orange", poom: "주황띠",    dan: "주황띠",    bg: "#fd7e14", fg: "#ffffff", spCost: 2300,  mult: 2.2,  kukkiwon: false },
+      { key: "red",    poom: "빨간띠",    dan: "빨간띠",    bg: "#fa5252", fg: "#ffffff", spCost: 3400,  mult: 2.5,  kukkiwon: false },
+      { key: "kw",     poom: "국기원띠",  dan: "국기원띠",  bg: "linear-gradient(90deg, #1c3d7a 50%, #c92a2a 50%)", fg: "#fff9db", spCost: 5000, mult: 2.9, kukkiwon: false },
+      { key: "p1",     poom: "1품",       dan: "1단",       bg: "linear-gradient(90deg, #18181b 50%, #dc2626 50%)", fg: "#ffffff", spCost: 7500,  goldCost: 3500,  mult: 3.4, kukkiwon: true },
+      { key: "p2",     poom: "2품",       dan: "2단",       bg: "linear-gradient(90deg, #18181b 33%, #dc2626 33% 66%, #18181b 66%)", fg: "#ffffff", spCost: 11500, goldCost: 7500,  mult: 4.0, kukkiwon: true },
+      { key: "p3",     poom: "3품",       dan: "3단",       bg: "#141517", fg: "#ffd43b", spCost: 17000, goldCost: 14000, mult: 4.7, kukkiwon: true },
+      { key: "p4",     poom: "4품",       dan: "4단",       bg: "#141517", fg: "#e9ecef", spCost: 25000, goldCost: 25000, mult: 5.5, kukkiwon: true }
+    ];
+
+    const RECRUIT_COSTS = [
+      0, 80, 220, 500, 1000, 1900, 3400, 5800, 9500, 15000,
+      22000, 32000, 46000, 65000, 90000, 125000, 170000, 230000,
+      300000, 380000, 470000, 570000, 680000, 800000, 950000, 1100000
+    ];
+
+    const FACILITIES = [
+      { id: "mat", name: "매트 교체", desc: "수용 +3, 초당 수익 +8", baseCost: 150, cap: 3, gps: 8, max: 3 },
+      { id: "sandbag", name: "샌드백 추가", desc: "초당 수익 +18", baseCost: 380, cap: 0, gps: 18, max: 5 },
+      { id: "ac", name: "에어컨 설치", desc: "수용 +3, 초당 수익 +35", baseCost: 900, cap: 3, gps: 35, max: 2 },
+      { id: "bus", name: "노란 통학 차량", desc: "수용 +4, 초당 수익 +65", baseCost: 2200, cap: 4, gps: 65, max: 2 }
+    ];
+
+    const PROGRAMS = [
+      { id: "poomsae", name: "기본 품새", desc: "클릭 +2, 대회력 +4", baseCost: 100, sp: 2, gold: 2, power: 4, max: 10 },
+      { id: "board", name: "송판 격파", desc: "클릭 +5, 대회력 +8", baseCost: 300, sp: 5, gold: 6, power: 8, max: 10 },
+      { id: "nunchaku", name: "쌍절곤", desc: "클릭 +10, 대회력 +12", baseCost: 850, sp: 10, gold: 14, power: 12, max: 8 },
+      { id: "acro", name: "시범단 아크로바틱", desc: "클릭 +22, 대회력 +20", baseCost: 2400, sp: 22, gold: 28, power: 20, max: 6 },
+      { id: "jumprope", name: "주말 줄넘기 특강", desc: "클릭 +15, 초당 +25", baseCost: 1200, sp: 15, gold: 18, power: 10, gps: 25, max: 6 }
+    ];
+
+    const TOURNAMENTS = [
+      { id: "poomsae_b", name: "지역 품새 B리그", difficulty: 20, fame: 15, reward: 600, cooldown: 25 },
+      { id: "sparring_c", name: "동네 겨루기 대회", difficulty: 55, fame: 35, reward: 1800, cooldown: 40 },
+      { id: "city_cup", name: "시청장배 태권도 대회", difficulty: 110, fame: 70, reward: 4800, cooldown: 60 },
+      { id: "national", name: "전국 꿈나무 왕중왕전", difficulty: 190, fame: 140, reward: 12000, cooldown: 90 }
+    ];
+
+    const SPEECH_LINES = ["태권!", "1품 따면 시범단 갈래요!", "라이벌 도장 이기자!", "국기원 심사 꼭 붙을래요!", "공연 파견 가고 싶어요!"];
+    const AVATARS = ["🥋", "👦", "🧒", "🧑", "💪", "⚡", "🐯", "🦅", "🔥", "⭐", "🥋", "👧", "🧒", "👩", "💪", "⚡", "🐯", "⭐"];
+
+    const EXAM_CYCLE_SEC = 300, EXAM_WINDOW_SEC = 45, AGE_CYCLE_SEC = 1800;
+    const REROLL_SP_COST = 500, GACHA_GOLD_COST = 1200, GACHA_SP_COST = 800, EVENT_GOLD_COST = 5000, SKIP_CD_GOLD_COST = 1500;
+    const NOTICE_VERSION = "2026-12-24", SAVE_KEY = "taekwondo_dojang_save_v16", REVENGE_KEY = "taekwondo_revenge_logs_v16";
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function rollTrait() {
+      const r = Math.random() * 100;
+      if (r < 12) return TRAIT_POOL[2];
+      if (r < 42) return pick([TRAIT_POOL[0], TRAIT_POOL[1]]);
+      return pick([TRAIT_POOL[3], TRAIT_POOL[4]]);
+    }
+
+    function getKstDateKey() {
+      const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      return now.toISOString().slice(0, 10);
+    }
+
+    function getYesterdayKstKey() {
+      const prev = new Date(Date.now() + 9 * 60 * 60 * 1000 - 86400000);
+      return prev.toISOString().slice(0, 10);
+    }
+
+    function loadRevengeLogs() {
+      try {
+        const raw = localStorage.getItem(REVENGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.slice(0, 5) : [];
+      } catch { return []; }
+    }
+
+    function pushRevengeLog(entry) {
+      const logs = loadRevengeLogs();
+      logs.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: entry.type || "온라인",
+        name: entry.name || "상대 도장",
+        power: Number(entry.power || 0),
+        win: Boolean(entry.win),
+        time: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+      });
+      const trimmed = logs.slice(0, 5);
+      try { localStorage.setItem(REVENGE_KEY, JSON.stringify(trimmed)); } catch {}
+      return trimmed;
+    }
+
+    function generateRivalDojang() {
+      const name = `${pick(RIVAL_DOJANG_PREFIX)} ${pick(RIVAL_DOJANG_SUFFIX)}`;
+      const used = new Set(), members = [];
+      while (members.length < 5) {
+        const full = pick(RIVAL_SURNAMES) + pick(RIVAL_GIVEN_NAMES);
+        if (used.has(full)) continue;
+        used.add(full);
+        const age = 7 + Math.floor(Math.random() * 14);
+        const beltIdx = Math.min(BELTS.length - 1, Math.floor(Math.random() * (state ? Math.max(4, state.highestBeltIdx + 2) : 6)));
+        members.push({ name: full, age, beltIdx });
+      }
+      const power = members.reduce((acc, m) => acc + (m.beltIdx + 1) * 18 + m.age * 2, 0);
+      return { name, members, power, reward: 900 + Math.floor(Math.random() * 1400) };
+    }
+
+    const DojoAudio = (() => {
+      let ctx = null, bgmTimer = null, step = 0;
+      const MELODY = [293.66, 0, 329.63, 440.00, 587.33, 440.00, 392.00, 329.63, 293.66, 0, 440.00, 587.33, 659.25, 587.33, 440.00, 392.00];
+      const BASS = [146.83, 0, 146.83, 196.00, 220.00, 0, 196.00, 146.83, 146.83, 0, 220.00, 220.00, 196.00, 0, 164.81, 146.83];
+
+      function ensureCtx() {
+        if (!ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) ctx = new Ctx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0, endFreq = null) {
+        if (!state || !state.sfxOn || state.sfxVolume <= 0) return;
+        const c = ensureCtx(); if (!c) return;
+        const start = c.currentTime + delay, osc = c.createOscillator(), gain = c.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, start);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+        const v = volume * state.sfxVolume;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(v, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain); gain.connect(c.destination);
+        osc.start(start); osc.stop(start + duration + 0.03);
+      }
+
+      function playNoiseBurst(duration, cutoff, volume, delay = 0) {
+        if (!state || !state.sfxOn || state.sfxVolume <= 0) return;
+        const c = ensureCtx(); if (!c) return;
+        const sampleCount = Math.max(1, Math.floor(c.sampleRate * duration));
+        const buffer = c.createBuffer(1, sampleCount, c.sampleRate), data = buffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+        const src = c.createBufferSource(); src.buffer = buffer;
+        const filter = c.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.setValueAtTime(cutoff, c.currentTime + delay); filter.Q.setValueAtTime(1.4, c.currentTime + delay);
+        const gain = c.createGain(), v = volume * state.sfxVolume;
+        gain.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        gain.gain.linearRampToValueAtTime(v, c.currentTime + delay + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+        src.connect(filter); filter.connect(gain); gain.connect(c.destination);
+        src.start(c.currentTime + delay);
+      }
+
+      function playBgmStep() {
+        if (!state || !state.bgmOn || state.bgmVolume <= 0) return;
+        const audioEl = document.getElementById("bgm-audio");
+        if (audioEl && audioEl.src) return;
+        const c = ensureCtx(); if (!c || c.state !== "running") return;
+        const now = c.currentTime, idx = step % MELODY.length, mFreq = MELODY[idx], bFreq = BASS[idx], vol = state.bgmVolume;
+        if (mFreq > 0) {
+          const osc = c.createOscillator(), gain = c.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(mFreq, now);
+          gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.032 * vol, now + 0.03); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+          osc.connect(gain); gain.connect(c.destination); osc.start(now); osc.stop(now + 0.36);
+        }
+        if (bFreq > 0) {
+          const osc = c.createOscillator(), gain = c.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(bFreq * 1.35, now); osc.frequency.exponentialRampToValueAtTime(bFreq * 0.65, now + 0.16);
+          gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.065 * vol, now + 0.01); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain); gain.connect(c.destination); osc.start(now); osc.stop(now + 0.24);
+        }
+        if (idx % 4 === 0 || idx % 4 === 2) playNoiseBurst(0.06, idx % 4 === 0 ? 1100 : 2800, 0.05 * (vol / 0.55), 0);
+        step++;
+      }
+
+      function startBgm() {
+        if (!state || !state.bgmOn) return;
+        ensureCtx();
+        const audioEl = document.getElementById("bgm-audio");
+        if (audioEl && audioEl.src) { audioEl.volume = Math.max(0, Math.min(1, state.bgmVolume)); audioEl.play().catch(() => {}); return; }
+        if (bgmTimer) return;
+        playBgmStep(); bgmTimer = setInterval(playBgmStep, 230);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        const audioEl = document.getElementById("bgm-audio");
+        if (audioEl) audioEl.pause();
+      }
+
+      function syncVolumes() {
+        const audioEl = document.getElementById("bgm-audio");
+        if (audioEl && state) audioEl.volume = Math.max(0, Math.min(1, state.bgmVolume));
+      }
+
+      function playSfx(kind) {
+        if (!state || !state.sfxOn) return;
+        if (kind === "kick") { playNoiseBurst(0.09, 1750, 0.22, 0); playTone(190, 0.14, "sine", 0.32, 0.01, 52); }
+        else if (kind === "smash") { playNoiseBurst(0.11, 950, 0.34, 0); playTone(145, 0.12, "square", 0.18, 0, 44); }
+        else if (kind === "buy") { playTone(523.25, 0.1, "triangle", 0.18, 0, 659.25); playTone(783.99, 0.14, "triangle", 0.18, 0.07, 987.77); }
+        else if (kind === "win") { playTone(523.25, 0.14, "triangle", 0.22, 0); playTone(659.25, 0.14, "triangle", 0.22, 0.1); playTone(783.99, 0.18, "triangle", 0.24, 0.2); playTone(1046.5, 0.36, "sine", 0.26, 0.32); }
+        else if (kind === "lose") { playTone(280, 0.18, "sawtooth", 0.14, 0, 170); playTone(190, 0.25, "sawtooth", 0.12, 0.14, 110); }
+      }
+
+      return { ensureCtx, startBgm, stopBgm, syncVolumes, playSfx };
+    })();
+
+    function triggerSealStamp(mainText, subText) {
+      const overlay = document.getElementById("seal-stamp-overlay");
+      const badge = document.getElementById("seal-stamp-badge");
+      const sub = document.getElementById("seal-stamp-sub");
+      if (!overlay || !badge || !sub) return;
+      badge.firstChild.textContent = mainText;
+      sub.textContent = subText;
+      overlay.classList.remove("show");
+      void overlay.offsetWidth;
+      overlay.classList.add("show");
+      clearTimeout(triggerSealStamp._t);
+      triggerSealStamp._t = setTimeout(() => overlay.classList.remove("show"), 1180);
+    }
+
+    function requestMobileFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      try {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch {}
+    }
+
+    function syncSoundButtons() {
+      const bgmBtn = document.getElementById("btn-toggle-bgm"), sfxBtn = document.getElementById("btn-toggle-sfx");
+      const bgmSlider = document.getElementById("bgm-vol-slider"), sfxSlider = document.getElementById("sfx-vol-slider");
+      const bgmLabel = document.getElementById("bgm-vol-label"), sfxLabel = document.getElementById("sfx-vol-label");
+      if (bgmBtn) { bgmBtn.textContent = state.bgmOn ? "켜짐" : "꺼짐"; bgmBtn.className = "toggle-btn " + (state.bgmOn ? "on" : "off"); }
+      if (sfxBtn) { sfxBtn.textContent = state.sfxOn ? "켜짐" : "꺼짐"; sfxBtn.className = "toggle-btn " + (state.sfxOn ? "on" : "off"); }
+      if (bgmSlider) { const p = Math.round(state.bgmVolume * 100); bgmSlider.value = p; if (bgmLabel) bgmLabel.textContent = `${p}%`; }
+      if (sfxSlider) { const p = Math.round(state.sfxVolume * 100); sfxSlider.value = p; if (sfxLabel) sfxLabel.textContent = `${p}%`; }
+      DojoAudio.syncVolumes();
+    }
+
+    function createDefaultState() {
+      return {
+        names: [...athletes], ages: [...INITIAL_AGES],
+        traits: athletes.map((_, idx) => idx === 0 ? TRAIT_POOL[2] : rollTrait()),
+        beltIndices: Array(athletes.length).fill(0), recruitedIndices: [0],
+        masters: [], graduates: [], demoTeam: [], demoLevel: 1, demoMission: null,
+        selectedIdx: 0, playSeconds: 0, examOpen: true, examRemainingSec: EXAM_WINDOW_SEC,
+        nextExamInSec: EXAM_CYCLE_SEC, ageSec: 0, sp: 0, gold: 0, fame: 0, seasonPoints: 0,
+        highestBeltIdx: 0, equippedBadges: [],
+        unlockedTitles: ["novice"], equippedTitleId: "novice",
+        unlockedSkins: ["default"], equippedSkinId: "default",
+        streakDays: 0, lastAttendanceDate: "",
+        revengeLogs: [],
+        facilities: { mat: 0, sandbag: 0, ac: 0, bus: 0 },
+        programs: { poomsae: 0, board: 0, nunchaku: 0, acro: 0, jumprope: 0 },
+        cooldowns: {}, rivalCooldownEnd: 0, rivalWins: 0, trophies: [],
+        activeTab: "recruit", seenNoticeVersion: "",
+        bgmOn: true, sfxOn: true, bgmVolume: 0.55, sfxVolume: 0.8,
+        rival: {
+          name: "청룡 태권도장",
+          members: [
+            { name: "김민준", age: 15, beltIdx: 4 }, { name: "이서연", age: 13, beltIdx: 3 },
+            { name: "박지호", age: 11, beltIdx: 2 }, { name: "최수빈", age: 16, beltIdx: 5 },
+            { name: "정예준", age: 9, beltIdx: 1 }
+          ],
+          power: 195, reward: 1100
+        },
+        friendSnapshotResult: null
+      };
+    }
+
+    let state = loadState();
+    let spritePositions = {}, eventTimer = 24, eventActive = false, comboCount = 0, lastClickAt = 0, firstTapDone = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw), base = createDefaultState();
+        return {
+          ...base, ...parsed, names: [...athletes],
+          ages: Array.isArray(parsed.ages) && parsed.ages.length === athletes.length ? parsed.ages : [...INITIAL_AGES],
+          traits: Array.isArray(parsed.traits) && parsed.traits.length === athletes.length ? parsed.traits : base.traits,
+          beltIndices: Array.isArray(parsed.beltIndices) && parsed.beltIndices.length === athletes.length ? parsed.beltIndices : Array(athletes.length).fill(0),
+          recruitedIndices: Array.isArray(parsed.recruitedIndices) && parsed.recruitedIndices.length ? parsed.recruitedIndices : [0],
+          masters: Array.isArray(parsed.masters) ? parsed.masters : [],
+          graduates: Array.isArray(parsed.graduates) ? parsed.graduates : [],
+          demoTeam: Array.isArray(parsed.demoTeam) ? parsed.demoTeam : [],
+          equippedBadges: Array.isArray(parsed.equippedBadges) ? parsed.equippedBadges.slice(0, 2) : [],
+          unlockedTitles: Array.isArray(parsed.unlockedTitles) && parsed.unlockedTitles.length ? parsed.unlockedTitles : ["novice"],
+          equippedTitleId: parsed.equippedTitleId || "novice",
+          unlockedSkins: Array.isArray(parsed.unlockedSkins) && parsed.unlockedSkins.length ? parsed.unlockedSkins : ["default"],
+          equippedSkinId: parsed.equippedSkinId || "default",
+          streakDays: Number(parsed.streakDays || 0),
+          lastAttendanceDate: String(parsed.lastAttendanceDate || ""),
+          revengeLogs: Array.isArray(parsed.revengeLogs) ? parsed.revengeLogs.slice(0, 5) : loadRevengeLogs(),
+          facilities: { ...base.facilities, ...(parsed.facilities || {}) },
+          programs: { ...base.programs, ...(parsed.programs || {}) },
+          rival: parsed.rival && parsed.rival.members ? parsed.rival : base.rival
+        };
+      } catch { return createDefaultState(); }
+    }
+
+    function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
+
+    function claimDailyAttendanceOnFirstTap() {
+      const today = getKstDateKey();
+      if (state.lastAttendanceDate === today) return;
+      const yesterday = getYesterdayKstKey();
+      state.streakDays = (state.lastAttendanceDate === yesterday) ? (state.streakDays + 1) : 1;
+      state.lastAttendanceDate = today;
+      const bonusGold = 250 * Math.min(10, state.streakDays);
+      state.gold += bonusGold;
+      addSeasonPoints(15);
+      showToast(`🔥 일일 출석 ${state.streakDays}일 연속! +${fmt(bonusGold)}G · 심사확률 +${getStreakExamBonus()}%`);
+      saveState();
+    }
+
+    function getStreakExamBonus() {
+      return Math.min(15, state.streakDays * 2);
+    }
+
+    function getEquippedTitle() {
+      return TITLES_POOL.find(t => t.id === state.equippedTitleId) || TITLES_POOL[0];
+    }
+
+    function getEquippedSkin() {
+      return SKIN_POOL.find(s => s.id === state.equippedSkinId) || SKIN_POOL[0];
+    }
+
+    function fmt(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const sign = n < 0 ? "-" : "";
+      const units = [
+        { v: 1e12, s: "T" },
+        { v: 1e9,  s: "B" },
+        { v: 1e6,  s: "M" },
+        { v: 1e3,  s: "K" }
+      ];
+      for (const u of units) {
+        if (abs >= u.v) {
+          const val = abs / u.v;
+          const formatted = val >= 100 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2);
+          return sign + formatted.replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1") + u.s;
+        }
+      }
+      return sign + Math.floor(abs).toString();
+    }
+
+    function fmtClock(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function addSeasonPoints(pts) { state.seasonPoints += Math.round(pts * (state.equippedBadges.includes("grad_1") ? 1.1 : 1)); }
+    function getMvpAthlete() {
+      let bestIdx = state.recruitedIndices[0] ?? 0, bestScore = -1;
+      state.recruitedIndices.forEach(i => {
+        let score = (state.beltIndices[i] || 0) * 15 + (state.masters.includes(i) ? 35 : 0) + (state.demoTeam.includes(i) ? 30 : 0) + (state.traits[i]?.rarity === "legend" ? 20 : 0);
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      });
+      return { name: state.names[bestIdx], score: bestScore };
+    }
+    function getComboMult() { return Math.min(1.6, 1 + Math.floor(comboCount / 5) * 0.1); }
+    function syncStageTheme() {
+      const st = document.getElementById("dojang-stage"), mat = document.getElementById("floor-mat");
+      const skin = getEquippedSkin();
+      st.classList.remove("tier-gu", "tier-si", "tier-national", "skin-crimson", "skin-dragon", "skin-sakura");
+      if (state.fame >= 600) st.classList.add("tier-national");
+      else if (state.fame >= 300) st.classList.add("tier-si");
+      else if (state.fame >= 100) st.classList.add("tier-gu");
+      if (skin.cls) st.classList.add(skin.cls);
+      mat.classList.remove("fever-mid", "fever-max", "aura-gold");
+      if (comboCount >= 20) mat.classList.add("fever-max", "aura-gold");
+      else if (comboCount >= 10) mat.classList.add("fever-mid");
+      document.querySelectorAll(".student-sprite").forEach(sp => {
+        sp.classList.remove("skin-crimson", "skin-dragon", "skin-sakura");
+        if (skin.cls) sp.classList.add(skin.cls);
+        sp.classList.toggle("aura-gold", comboCount >= 20);
+      });
+      const noticeBtn = document.getElementById("tab-notice-btn");
+      if (noticeBtn) noticeBtn.classList.toggle("has-new", state.seenNoticeVersion !== NOTICE_VERSION);
+    }
+    function formatAgeLabel(age) { return age >= 20 ? `${age}세(성인)` : `${age}세`; }
+    function getBelt(idx) { return BELTS[idx] || BELTS[0]; }
+    function getBeltLabel(idx, age) { const b = getBelt(idx); return !b.kukkiwon ? b.poom : (age >= 15 ? b.dan : b.poom); }
+    function getDojangRank() { let cur = DOJANG_RANKS[0]; DOJANG_RANKS.forEach(r => { if (state.fame >= r.fame) cur = r; }); return cur; }
+    function getAchievementBonus() { return 1 + ACHIEVEMENTS.filter(a => a.check(state)).length * 0.05 + state.graduates.length * 0.15 + (state.equippedBadges.includes("all_recruit") ? 0.15 : 0); }
+    function getAverageBeltMult() { let s = 0; state.recruitedIndices.forEach(i => { s += getBelt(state.beltIndices[i] || 0).mult; }); return s / Math.max(1, state.recruitedIndices.length); }
+    function getCapacity() { let cap = 4; FACILITIES.forEach(f => { cap += (state.facilities[f.id] || 0) * f.cap; }); return Math.min(athletes.length, cap); }
+    function getFameMultiplier() { return 1 + state.fame * 0.02; }
+    function getDemoBonusMult() {
+      let b = 0;
+      state.demoTeam.forEach(idx => { b += (state.traits[idx]?.id === "demo_ace") ? 0.16 : 0.08; });
+      return 1 + b + (state.demoLevel - 1) * 0.12;
+    }
+    function getClickValues() {
+      let sp = 1, gold = 2;
+      PROGRAMS.forEach(p => { const lv = state.programs[p.id] || 0; sp += lv * p.sp; gold += lv * p.gold; });
+      let mood = 1;
+      state.recruitedIndices.forEach(i => { if (state.traits[i]?.id === "mood") mood += 0.15; });
+      if (state.equippedBadges.includes("recruit_10")) mood += 0.12;
+      const title = getEquippedTitle(), skin = getEquippedSkin();
+      const mult = getAverageBeltMult() * getDemoBonusMult() * getAchievementBonus() * getComboMult();
+      return {
+        sp: Math.round(sp * mult * mood * (title.spMult || 1) * (skin.spMult || 1)),
+        gold: Math.round(gold * mult * getFameMultiplier() * (title.goldMult || 1) * (skin.goldMult || 1))
+      };
+    }
+    function getGoldPerSecond() {
+      let base = state.recruitedIndices.length * 3;
+      FACILITIES.forEach(f => { base += (state.facilities[f.id] || 0) * f.gps; });
+      PROGRAMS.forEach(p => { if (p.gps) base += (state.programs[p.id] || 0) * p.gps; });
+      let effort = 1;
+      state.recruitedIndices.forEach(i => { if (state.traits[i]?.id === "effort") effort += 0.1; });
+      if (state.equippedBadges.includes("demo_3")) effort += 0.08;
+      const title = getEquippedTitle(), skin = getEquippedSkin();
+      return Math.round(base * getAverageBeltMult() * getDemoBonusMult() * getFameMultiplier() * getAchievementBonus() * effort * (title.goldMult || 1) * (skin.goldMult || 1));
+    }
+    function getProgramPower() {
+      let beltSum = 0, spBonus = 1;
+      state.recruitedIndices.forEach(i => { beltSum += (state.beltIndices[i] || 0) * 8; if (state.traits[i]?.id === "sparring") spBonus += 0.25; });
+      if (state.equippedBadges.includes("rival_5")) spBonus += 0.1;
+      const title = getEquippedTitle();
+      let pwr = (beltSum + state.recruitedIndices.length * 6 + state.demoTeam.length * 14 + (state.demoLevel - 1) * 20) * spBonus * (title.powerMult || 1);
+      PROGRAMS.forEach(p => { pwr += (state.programs[p.id] || 0) * p.power; });
+      return Math.round(pwr);
+    }
+    function getWinChance(t) { return Math.round(Math.max(12, Math.min(98, 45 + (getProgramPower() / t.difficulty - 1) * 55))); }
+    function getFacilityCost(f) { return Math.round(f.baseCost * Math.pow(1.65, state.facilities[f.id] || 0)); }
+    function getProgramCost(p) { return Math.round(p.baseCost * Math.pow(1.55, state.programs[p.id] || 0)); }
+    function encodeSnapshot() {
+      const payload = {
+        rank: getDojangRank().title,
+        recruited: state.recruitedIndices.length,
+        highestBelt: getBelt(state.highestBeltIdx).poom,
+        power: getProgramPower(),
+        fame: state.fame,
+        rivalWins: state.rivalWins,
+        seasonPoints: state.seasonPoints
+      };
+      return "TK1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function decodeSnapshot(code) {
+      if (!code || typeof code !== "string") throw new Error("EMPTY");
+      let cleaned = code.replace(/\s+/g, "");
+      const idx = cleaned.indexOf("TK1:");
+      if (idx !== -1) cleaned = cleaned.slice(idx + 4);
+      let raw;
+      try { raw = decodeURIComponent(escape(atob(cleaned))); } catch (e) { throw new Error("BASE64"); }
+      let data;
+      try { data = JSON.parse(raw); } catch (e) { throw new Error("JSON"); }
+      if (!data || typeof data.power !== "number") throw new Error("INVALID");
+      return data;
+    }
+
+    function runDiscipleGacha(mode) {
+      if (mode === "gold") {
+        if (state.gold < GACHA_GOLD_COST) return;
+        state.gold -= GACHA_GOLD_COST;
+      } else {
+        if (state.sp < GACHA_SP_COST) return;
+        state.sp -= GACHA_SP_COST;
+      }
+
+      const roll = Math.random() * 100;
+      let msg = "";
+      if (roll < 35) {
+        const skin = pick(SKIN_POOL.slice(1));
+        if (!state.unlockedSkins.includes(skin.id)) {
+          state.unlockedSkins.push(skin.id);
+          msg = `✨ 신규 스킨 획득! [${skin.name}]`;
+        } else {
+          state.gold += 600;
+          msg = `✨ 중복 스킨 환급! +600G`;
+        }
+        state.equippedSkinId = skin.id;
+      } else if (roll < 75) {
+        const title = pick(TITLES_POOL.slice(1));
+        if (!state.unlockedTitles.includes(title.id)) {
+          state.unlockedTitles.push(title.id);
+          msg = `🏅 신규 칭호 획득! [${title.name}]`;
+        } else {
+          state.sp += 450;
+          msg = `🏅 중복 칭호 환급! +450 기합`;
+        }
+        state.equippedTitleId = title.id;
+      } else {
+        const bonusGold = 1800;
+        state.gold += bonusGold;
+        addSeasonPoints(25);
+        msg = `💰 도장 장학금 당첨! +${fmt(bonusGold)}G`;
+      }
+      DojoAudio.playSfx("win");
+      showToast(msg);
+      saveState();
+      renderAll();
+    }
+
+    function bindDojangEventCard(container) {
+      const btn = container.querySelector("#btn-host-event");
+      if (!btn) return;
+      btn.onclick = () => {
+        if (state.gold < EVENT_GOLD_COST) return;
+        state.gold -= EVENT_GOLD_COST; state.fame += 15; addSeasonPoints(40);
+        DojoAudio.playSfx("win"); showToast("🎉 도장 이벤트 개최! (명성 +15, 시즌 +40pt)");
+        saveState(); renderAll();
+      };
+    }
+
+    function renderTopBar() {
+      const click = getClickValues(), gps = getGoldPerSecond();
+      document.getElementById("stat-sp").textContent = fmt(state.sp);
+      document.getElementById("stat-sp-click").textContent = `(+${fmt(click.sp)})`;
+      document.getElementById("stat-gold").textContent = fmt(state.gold);
+      document.getElementById("stat-gps").textContent = `(+${fmt(gps)}/초)`;
+      document.getElementById("stat-fame").textContent = fmt(state.fame);
+      const comboEl = document.getElementById("stat-combo");
+      comboEl.textContent = `⚡ x${getComboMult().toFixed(1)} (${comboCount})`;
+      comboEl.classList.toggle("combo-hot", comboCount >= 5);
+      const streakEl = document.getElementById("stat-streak");
+      streakEl.textContent = `🔥 ${state.streakDays}일 (+${getStreakExamBonus()}%)`;
+      const examEl = document.getElementById("stat-exam");
+      examEl.classList.toggle("exam-open", state.examOpen);
+      examEl.textContent = state.examOpen ? `📋 심사 ${fmtClock(state.examRemainingSec)}` : `📋 다음 ${fmtClock(state.nextExamInSec)}`;
+      document.getElementById("stat-age-timer").textContent = `🎂 ${fmtClock(AGE_CYCLE_SEC - (state.ageSec % AGE_CYCLE_SEC))}`;
+      document.getElementById("capacity-label").textContent = `관원 ${state.recruitedIndices.length}/${getCapacity()}명`;
+      const rank = getDojangRank();
+      document.getElementById("dojang-rank-label").textContent = rank.title;
+      document.getElementById("equipped-title-chip").textContent = `칭호: ${getEquippedTitle().name} · ${getEquippedSkin().label}`;
+      document.getElementById("wall-sign-panel").classList.toggle("rank-gold", state.fame >= 300);
+      syncStageTheme();
+    }
+
+    function renderStudents() {
+      const layer = document.getElementById("students-layer");
+      const list = state.recruitedIndices.filter(idx => !(state.demoMission && state.demoTeam.includes(idx)));
+      const skin = getEquippedSkin();
+      if (layer.children.length !== list.length) {
+        layer.innerHTML = "";
+        list.forEach((athleteIdx, pos) => {
+          if (!spritePositions[athleteIdx]) spritePositions[athleteIdx] = { x: 4 + (pos * 19) % 72, y: 10 + (pos % 3) * 24 };
+          const age = state.ages[athleteIdx] ?? 12, bIdx = state.beltIndices[athleteIdx] || 0, belt = getBelt(bIdx);
+          const el = document.createElement("div");
+          el.className = "student-sprite"
+            + (athleteIdx === 0 ? " ace" : "")
+            + (state.demoTeam.includes(athleteIdx) ? " demo" : "")
+            + (state.masters.includes(athleteIdx) ? " master" : "")
+            + (comboCount >= 20 ? " aura-gold" : "")
+            + (skin.cls ? ` ${skin.cls}` : "");
+          el.dataset.idx = athleteIdx;
+          el.style.left = spritePositions[athleteIdx].x + "%"; el.style.top = spritePositions[athleteIdx].y + "%";
+          el.innerHTML = `<div class="student-avatar">${AVATARS[athleteIdx % AVATARS.length]}</div><div class="student-belt-dot" style="background:${belt.bg}"></div><div class="student-name">${state.masters.includes(athleteIdx) ? "사범 " : athleteIdx === 0 ? "👑" : ""}${state.names[athleteIdx]} ${getBeltLabel(bIdx, age)}</div>`;
+          layer.appendChild(el);
+        });
+      }
+    }
+
+    function renderMemberSelector(containerId) {
+      const box = document.getElementById(containerId); if (!box) return;
+      box.innerHTML = state.recruitedIndices.map(i => {
+        const age = state.ages[i] ?? 12, bIdx = state.beltIndices[i] || 0, belt = getBelt(bIdx), trait = state.traits[i] || TRAIT_POOL[3];
+        return `<div class="member-row ${state.selectedIdx === i ? "selected" : ""}" data-select-member="${i}" style="cursor:pointer;"><div><strong>${state.masters.includes(i) ? "🥋사범 " : i === 0 ? "👑 " : ""}${state.names[i]}</strong> <span style="color:#6c533c;">(${formatAgeLabel(age)})</span> <span class="trait-badge ${trait.rarity}">${trait.name}</span></div><span class="belt-badge" style="background:${belt.bg};color:${belt.fg};">${getBeltLabel(bIdx, age)}</span></div>`;
+      }).join("");
+      box.querySelectorAll("[data-select-member]").forEach(el => { el.onclick = () => { state.selectedIdx = Number(el.dataset.selectMember); saveState(); renderTab(); }; });
+    }
+
+    function renderTab() {
+      const container = document.getElementById("tab-content");
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === state.activeTab));
+      syncStageTheme();
+      if (!state.recruitedIndices.includes(state.selectedIdx)) state.selectedIdx = state.recruitedIndices[0] ?? 0;
+      const selIdx = state.selectedIdx, selName = state.names[selIdx], selAge = state.ages[selIdx] ?? 12, selBeltIdx = state.beltIndices[selIdx] || 0, selTrait = state.traits[selIdx] || TRAIT_POOL[3];
+      const isMaster = state.masters.includes(selIdx), canCareer = selAge >= 20 && selBeltIdx >= 12;
+
+      if (state.activeTab === "recruit") {
+        const nextIdx = selBeltIdx + 1, nextBelt = BELTS[nextIdx], isNextKw = nextBelt && nextBelt.kukkiwon;
+        const remainingPool = athletes.map((_, idx) => idx).filter(idx => !state.recruitedIndices.includes(idx) && !state.graduates.some(g => g.name === athletes[idx]));
+        const capFull = state.recruitedIndices.length >= getCapacity();
+        const recruitCost = RECRUIT_COSTS[Math.min(RECRUIT_COSTS.length - 1, state.recruitedIndices.length)];
+
+        container.innerHTML = `
+          <div class="age-box"><div><strong>📋 ${state.examOpen ? `심사 중 (${fmtClock(state.examRemainingSec)})` : `심사 대기 (${fmtClock(state.nextExamInSec)})`}</strong> · 연속 <strong>${state.streakDays}일</strong> (+${getStreakExamBonus()}%) · 시즌 <strong>${fmt(state.seasonPoints)}pt</strong></div></div>
+          <div class="belt-banner">
+            <div><strong>${selName} (${formatAgeLabel(selAge)}) · ${getBeltLabel(selBeltIdx, selAge)}</strong> <span class="trait-badge ${selTrait.rarity}">${selTrait.name}</span><div class="item-desc">${!nextBelt ? "최고 4단/4품 달성" : isNextKw ? "국기원 탭에서 응시" : `다음: ${getBeltLabel(nextIdx, selAge)} (기합 ${fmt(nextBelt.spCost)})`}</div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-action secondary sink" style="flex:1;" id="btn-reroll-trait" ${state.sp < REROLL_SP_COST ? "disabled" : ""}>🎲 특기 (${fmt(REROLL_SP_COST)})</button>
+              <button class="btn-action gold sink" style="flex:1;" id="btn-gacha-gold" ${state.gold < GACHA_GOLD_COST ? "disabled" : ""}>🎰 뽑기 (${fmt(GACHA_GOLD_COST)}G)</button>
+              <button class="btn-action secondary sink" style="flex:1;" id="btn-gacha-sp" ${state.sp < GACHA_SP_COST ? "disabled" : ""}>🎰 뽑기 (${fmt(GACHA_SP_COST)}기합)</button>
+              <button class="btn-action gold" style="flex:1;" id="btn-promote" ${!state.examOpen || !nextBelt || isNextKw || state.sp < nextBelt.spCost ? "disabled" : ""}>🥋 승급</button>
+              ${canCareer && !isMaster ? `<button class="btn-action secondary" style="flex:1;" id="btn-make-master">사범 임명</button>` : ""}
+              ${canCareer ? `<button class="btn-action" style="flex:1;background:#5c7cfa;" id="btn-graduate">명예 졸업</button>` : ""}
+            </div>
+          </div>
+          <div class="gacha-box">
+            <div class="item-title"><span>✨ 도장 문하생 스킨 장착</span><span>칭호: ${getEquippedTitle().name}</span></div>
+            <div class="skin-chip-row">` + state.unlockedSkins.map(id => {
+              const sk = SKIN_POOL.find(x => x.id === id) || SKIN_POOL[0];
+              return `<button class="skin-chip ${state.equippedSkinId === sk.id ? "active" : ""}" data-equip-skin="${sk.id}">${sk.name}</button>`;
+            }).join("") + `</div>
+          </div>
+          <div class="card-grid" style="margin-bottom:8px;">
+            <div class="item-card highlight">
+              <div class="item-title"><span>🎲 랜덤 입단</span><span>${state.recruitedIndices.length}/${athletes.length}명</span></div>
+              <button class="btn-action" id="btn-recruit" ${!remainingPool.length || capFull || state.gold < recruitCost ? "disabled" : ""}>${!remainingPool.length ? "모집 완료" : capFull ? "수용 한도 부족" : `영입 (${fmt(recruitCost)})`}</button>
+            </div>
+          </div>
+          <div class="member-list" id="recruit-member-list"></div>
+        `;
+        renderMemberSelector("recruit-member-list");
+        document.getElementById("btn-reroll-trait").onclick = () => {
+          if (state.sp < REROLL_SP_COST) return;
+          state.sp -= REROLL_SP_COST; const nt = rollTrait(); state.traits[selIdx] = nt;
+          DojoAudio.playSfx(nt.rarity === "legend" ? "win" : "buy");
+          showToast(`🎲 ${selName} 특기: [${nt.name}]`); saveState(); renderAll();
+        };
+        document.getElementById("btn-gacha-gold").onclick = () => runDiscipleGacha("gold");
+        document.getElementById("btn-gacha-sp").onclick = () => runDiscipleGacha("sp");
+        container.querySelectorAll("[data-equip-skin]").forEach(btn => {
+          btn.onclick = () => {
+            state.equippedSkinId = btn.dataset.equipSkin;
+            DojoAudio.playSfx("buy");
+            showToast(`✨ 스킨 장착: ${getEquippedSkin().name}`);
+            saveState(); renderAll();
+          };
+        });
+        const pBtn = document.getElementById("btn-promote");
+        if (pBtn && nextBelt && !isNextKw) pBtn.onclick = () => {
+          if (!state.examOpen || state.sp < nextBelt.spCost) return;
+          state.sp -= nextBelt.spCost; state.beltIndices[selIdx] = nextIdx; if (nextIdx > state.highestBeltIdx) state.highestBeltIdx = nextIdx;
+          addSeasonPoints(30);
+          triggerSealStamp("승급 합격", `${selName} · ${getBeltLabel(nextIdx, selAge)}`);
+          DojoAudio.playSfx("win"); showToast(`🎉 ${selName} 승급!`); saveState(); renderAll();
+        };
+        const rBtn = document.getElementById("btn-recruit");
+        if (rBtn && remainingPool.length) rBtn.onclick = () => {
+          if (capFull || state.gold < recruitCost) return;
+          state.gold -= recruitCost; const picked = pick(remainingPool);
+          state.traits[picked] = rollTrait(); state.recruitedIndices.push(picked); state.selectedIdx = picked;
+          addSeasonPoints(20); DojoAudio.playSfx("buy"); showToast(`🎲 ${state.names[picked]} 입단!`); saveState(); renderAll();
+        };
+      } else if (state.activeTab === "kukkiwon") {
+        const isDan = selAge >= 15, kwBelts = BELTS.map((b, idx) => ({ ...b, idx })).filter(b => b.kukkiwon);
+        const title = getEquippedTitle();
+        const bonus = (selTrait.id === "poomsae" ? 10 : 0) + (state.equippedBadges.includes("first_p1") ? 6 : 0) + getStreakExamBonus() + (title.examBonus || 0);
+        container.innerHTML = `<div class="member-list" id="kw-member-list" style="margin-bottom:8px;"></div><div class="card-grid">` + kwBelts.map(b => {
+          const passed = selBeltIdx >= b.idx, isNext = selBeltIdx === b.idx - 1, label = isDan ? b.dan : b.poom;
+          const rate = Math.min(98, Math.max(35, 50 + state.fame * 0.25 + getProgramPower() * 0.12 + bonus));
+          return `<div class="item-card highlight"><div class="item-title"><span>${label} 심사</span><span class="belt-badge" style="background:${b.bg};color:${b.fg};">합격 ${Math.round(rate)}%</span></div><div class="item-desc">기합 ${fmt(b.spCost)} · 심사비 ${fmt(b.goldCost)}</div><button class="btn-action kukkiwon" data-kw-idx="${b.idx}" ${!state.examOpen || passed || !isNext || state.sp < b.spCost || state.gold < b.goldCost ? "disabled" : ""}>${passed ? "합격 완료" : `${selName} ${label} 응시`}</button></div>`;
+        }).join("") + `</div>`;
+        renderMemberSelector("kw-member-list");
+        container.querySelectorAll("[data-kw-idx]").forEach(btn => btn.onclick = () => {
+          const tIdx = Number(btn.dataset.kwIdx), b = BELTS[tIdx];
+          if (!state.examOpen || !b || selBeltIdx !== tIdx - 1 || state.sp < b.spCost || state.gold < b.goldCost) return;
+          state.sp -= b.spCost; state.gold -= b.goldCost;
+          const rate = Math.min(98, Math.max(35, 50 + state.fame * 0.25 + getProgramPower() * 0.12 + bonus));
+          if (Math.random() * 100 < rate) {
+            state.beltIndices[selIdx] = tIdx;
+            if (tIdx > state.highestBeltIdx) state.highestBeltIdx = tIdx;
+            state.fame += 25; addSeasonPoints(80);
+            triggerSealStamp("국기원 합격", `${selName} · ${getBeltLabel(tIdx, selAge)}`);
+            DojoAudio.playSfx("win"); showToast(`🏛️ ${selName} 합격!`);
+          } else {
+            state.gold += Math.round(b.goldCost * 0.3); DojoAudio.playSfx("lose"); showToast("불합격 (30% 환급)");
+          }
+          saveState(); renderAll();
+        });
+      } else if (state.activeTab === "demo") {
+        const upCost = 600 * state.demoLevel, m = state.demoMission;
+        container.innerHTML = `<div class="belt-banner"><div><strong>🌟 시범단 (${state.demoTeam.length}명 · Lv.${state.demoLevel})</strong><div class="item-desc">${m ? `공연 중: ${m.name} (${m.secLeft}초)` : "1품(단) 이상 선발 가능"}</div></div><button class="btn-action secondary" id="btn-demo-up" ${state.gold < upCost ? "disabled" : ""}>훈련 강화 (${fmt(upCost)})</button></div><div class="card-grid">` + DEMO_MISSIONS.map(dm => `<div class="item-card"><div class="item-title"><span>🎪 ${dm.name}</span><span>${dm.sec}초</span></div><button class="btn-action gold" data-send-demo="${dm.id}" ${m || !state.demoTeam.length ? "disabled" : ""}>파견 보내기</button></div>`).join("") + `</div>`;
+        document.getElementById("btn-demo-up").onclick = () => { if (state.gold < upCost) return; state.gold -= upCost; state.demoLevel++; DojoAudio.playSfx("buy"); saveState(); renderAll(); };
+        container.querySelectorAll("[data-send-demo]").forEach(btn => btn.onclick = () => { const dm = DEMO_MISSIONS.find(x => x.id === btn.dataset.sendDemo); state.demoMission = { ...dm, secLeft: dm.sec }; DojoAudio.playSfx("buy"); saveState(); renderAll(); });
+      } else if (state.activeTab === "rival") {
+        const now = Date.now(), cdRem = Math.max(0, Math.ceil((state.rivalCooldownEnd - now) / 1000)), myPower = getProgramPower();
+        const chance = Math.round(Math.max(15, Math.min(95, 50 + (myPower - state.rival.power) / 12))), myCode = encodeSnapshot();
+        const logs = loadRevengeLogs();
+        const logsHtml = logs.length
+          ? logs.map(item => `
+              <div class="revenge-row">
+                <div>
+                  <strong>${item.win ? "🏆 승" : "💀 패"}</strong> · ${item.type} <strong>${item.name}</strong> <span style="color:#6c533c;">(${fmt(item.power)} · ${item.time})</span>
+                </div>
+                <button class="btn-top" data-revenge-power="${item.power}" data-revenge-name="${item.name}">재도전</button>
+              </div>
+            `).join("")
+          : `<div class="item-desc">아직 대결 기록이 없습니다.</div>`;
+
+        container.innerHTML = `
+          <div class="rival-box"><div><strong>⚔️ ${state.rival.name}</strong> (전투력 ${fmt(state.rival.power)} vs ${fmt(myPower)} · 승률 ${chance}%)</div><div style="display:flex;gap:6px;"><button class="btn-top" id="btn-new-rival">🎲 탐색</button>${cdRem > 0 ? `<button class="btn-action gold" id="btn-skip-rival-cd" ${state.gold < SKIP_CD_GOLD_COST ? "disabled" : ""}>⚡ 해제</button>` : `<button class="btn-action" id="btn-fight-rival">대결!</button>`}</div></div>
+          <div class="snapshot-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:12px;">📤 친구 스냅샷 대결</strong><button class="btn-top" id="btn-copy-snap">내 코드 복사</button></div><input class="snapshot-input" id="snap-my-code" readonly value="${myCode}" /><div style="display:flex;gap:6px;"><input class="snapshot-input" id="snap-friend-input" style="min-width:0;" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="친구 코드 붙여넣기" /><button class="btn-action secondary" style="width:auto;white-space:nowrap;" id="btn-vs-snap">VS</button></div></div>
+          <div class="snapshot-box"><strong style="font-size:12px;">📜 라이벌 리벤지 로그 (최근 5개)</strong><div class="revenge-list">${logsHtml}</div></div>
+        `;
+        document.getElementById("btn-new-rival").onclick = () => { state.rival = generateRivalDojang(); saveState(); renderTab(); };
+        const skipBtn = document.getElementById("btn-skip-rival-cd");
+        if (skipBtn) skipBtn.onclick = () => {
+          if (state.gold < SKIP_CD_GOLD_COST) return;
+          state.gold -= SKIP_CD_GOLD_COST; state.rivalCooldownEnd = 0;
+          DojoAudio.playSfx("buy"); showToast("⚡ 쿨타임 해제!"); saveState(); renderAll();
+        };
+        const fBtn = document.getElementById("btn-fight-rival");
+        if (fBtn) fBtn.onclick = () => {
+          state.rivalCooldownEnd = Date.now() + 35000;
+          const win = Math.random() * 100 < chance;
+          state.revengeLogs = pushRevengeLog({ type: "라이벌", name: state.rival.name, power: state.rival.power, win });
+          if (win) { state.gold += state.rival.reward; state.fame += 20; state.rivalWins++; addSeasonPoints(55); DojoAudio.playSfx("win"); showToast(`🏆 승리! +${fmt(state.rival.reward)}`); state.rival = generateRivalDojang(); }
+          else { state.gold += 200; DojoAudio.playSfx("lose"); showToast("패배 (+200)"); }
+          saveState(); renderAll();
+        };
+        document.getElementById("btn-copy-snap").onclick = () => {
+          const myInput = document.getElementById("snap-my-code");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(myCode).then(() => { DojoAudio.playSfx("buy"); showToast("📋 내 스냅샷 코드 복사 완료!"); }).catch(() => { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } });
+          } else { myInput.focus(); myInput.select(); try { document.execCommand("copy"); showToast("📋 코드 복사 완료!"); } catch { showToast("선택된 코드를 길게 눌러 복사하세요"); } }
+        };
+        document.getElementById("btn-vs-snap").onclick = () => {
+          try {
+            const fr = decodeSnapshot(document.getElementById("snap-friend-input").value);
+            const win = myPower >= fr.power;
+            state.gold += win ? 500 : 150;
+            addSeasonPoints(win ? 40 : 10);
+            state.revengeLogs = pushRevengeLog({ type: "스냅샷", name: fr.rank || "친구 도장", power: fr.power, win });
+            DojoAudio.playSfx(win ? "win" : "lose");
+            showToast(win ? `⚔️ 스냅샷 승리! (${fmt(fr.power)} vs ${fmt(myPower)}) +500` : `⚔️ 스냅샷 패배! (${fmt(fr.power)} vs ${fmt(myPower)}) +150`);
+            saveState(); renderAll();
+          } catch (err) {
+            DojoAudio.playSfx("lose");
+            const msg = err.message === "EMPTY" ? "코드를 먼저 입력하세요" : err.message === "BASE64" ? "코드 형식 오류(공백/깨짐)" : err.message === "JSON" ? "코드 데이터 손상" : "올바른 스냅샷 코드가 아닙니다";
+            showToast(msg);
+          }
+        };
+        container.querySelectorAll("[data-revenge-power]").forEach(btn => {
+          btn.onclick = () => {
+            const targetPower = Number(btn.dataset.revengePower || 0);
+            const targetName = btn.dataset.revengeName || "상대 도장";
+            const win = myPower >= targetPower;
+            const bonus = win ? 550 : 150;
+            state.gold += bonus;
+            if (win) { state.rivalWins++; addSeasonPoints(45); }
+            state.revengeLogs = pushRevengeLog({ type: "리벤지", name: targetName, power: targetPower, win });
+            DojoAudio.playSfx(win ? "win" : "lose");
+            showToast(win ? `🔥 ${targetName} 리벤지 승리! +${fmt(bonus)}` : `💀 ${targetName} 리벤지 패배! +${fmt(bonus)}`);
+            saveState(); renderAll();
+          };
+        });
+      } else if (state.activeTab === "facility") {
+        container.innerHTML = `<div class="card-grid">` + FACILITIES.map(f => { const lv = state.facilities[f.id] || 0, cost = getFacilityCost(f); return `<div class="item-card"><div class="item-title"><span>${f.name}</span><span>Lv.${lv}/${f.max}</span></div><div class="item-desc">${f.desc}</div><button class="btn-action secondary" data-buy-facility="${f.id}" ${lv >= f.max || state.gold < cost ? "disabled" : ""}>강화 (${fmt(cost)})</button></div>`; }).join("") + `<div class="item-card highlight"><div class="item-title"><span>🎉 도장 이벤트</span><span>명성 +15</span></div><button class="btn-action gold sink" id="btn-host-event" ${state.gold < EVENT_GOLD_COST ? "disabled" : ""}>개최 (${fmt(EVENT_GOLD_COST)})</button></div></div>`;
+        container.querySelectorAll("[data-buy-facility]").forEach(btn => btn.onclick = () => { const f = FACILITIES.find(x => x.id === btn.dataset.buyFacility), cost = getFacilityCost(f); if (state.gold < cost) return; state.gold -= cost; state.facilities[f.id]++; addSeasonPoints(15); DojoAudio.playSfx("buy"); saveState(); renderAll(); });
+        bindDojangEventCard(container);
+      } else if (state.activeTab === "program") {
+        container.innerHTML = `<div class="card-grid">` + PROGRAMS.map(p => { const lv = state.programs[p.id] || 0, cost = getProgramCost(p); return `<div class="item-card"><div class="item-title"><span>${p.name}</span><span>Lv.${lv}/${p.max}</span></div><div class="item-desc">${p.desc}</div><button class="btn-action" data-buy-program="${p.id}" ${lv >= p.max || state.gold < cost ? "disabled" : ""}>강화 (${fmt(cost)})</button></div>`; }).join("") + `</div>`;
+        container.querySelectorAll("[data-buy-program]").forEach(btn => btn.onclick = () => { const p = PROGRAMS.find(x => x.id === btn.dataset.buyProgram), cost = getProgramCost(p); if (state.gold < cost) return; state.gold -= cost; state.programs[p.id]++; addSeasonPoints(15); DojoAudio.playSfx("buy"); saveState(); renderAll(); });
+      } else if (state.activeTab === "tournament") {
+        const now = Date.now();
+        container.innerHTML = `<div class="card-grid">` + TOURNAMENTS.map(t => { const rem = Math.max(0, Math.ceil(((state.cooldowns[t.id] || 0) - now) / 1000)), chance = getWinChance(t); return `<div class="item-card highlight"><div class="item-title"><span>${t.name}</span><span>승률 ${chance}%</span></div><div class="item-desc">상금 ${fmt(t.reward)} + 명성 +${t.fame}</div><button class="btn-action gold" data-tourney="${t.id}" ${rem > 0 ? "disabled" : ""}>${rem > 0 ? `대기 (${rem}초)` : "에이스 출전"}</button></div>`; }).join("") + `</div>`;
+        container.querySelectorAll("[data-tourney]").forEach(btn => btn.onclick = () => { const t = TOURNAMENTS.find(x => x.id === btn.dataset.tourney), tNow = Date.now(); state.cooldowns[t.id] = tNow + t.cooldown * 1000; if (Math.random() * 100 < getWinChance(t)) { const bonus = Math.round(t.reward * getFameMultiplier()); state.gold += bonus; state.fame += t.fame; addSeasonPoints(t.fame * 2); state.trophies.unshift({ tourney: t.name }); DojoAudio.playSfx("win"); showToast(`🏆 우승! +${fmt(bonus)}`); } else { state.gold += Math.round(t.reward * 0.2); DojoAudio.playSfx("lose"); showToast("아쉬운 패배"); } saveState(); renderAll(); });
+      } else if (state.activeTab === "online") {
+        const od = window.OnlineDojang || { rows: [], lastSyncError: "", getNickname: () => "관원" };
+        const myNick = od.getNickname();
+        const myPower = getProgramPower();
+        const flags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0");
+        const rowsHtml = (od.rows && od.rows.length)
+          ? od.rows.map((r, idx) => {
+              const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+              const rPower = Number(r.power || 0);
+              const warn = Number(r.antiCheatFlags || 0) > 0 ? ` <span style="color:#b63426;font-size:10px;">(⚠️감지 ${r.antiCheatFlags})</span>` : "";
+              return `
+                <div class="member-row">
+                  <div>
+                    <strong>${medal} ${r.nickname || "관원"}</strong>${warn}<br />
+                    <span style="color:#6c533c;font-size:11px;">${r.rankTitle || "동네 태권도장"} · 최고 ${r.highestBelt || "흰띠"} · 전투력 ${fmt(rPower)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="belt-badge" style="background:#fff4d6;color:#3d2616;">${fmt(r.seasonPoints || 0)}pt</span>
+                    <button class="btn-top" data-online-vs="${rPower}" data-online-nick="${r.nickname || "상대"}">대결</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="notice-card">아직 등록된 온라인 랭킹이 없거나 Firestore 규칙을 확인해야 합니다.${od.lastSyncError ? `<br /><small style="color:#b63426;">오류: ${od.lastSyncError}</small>` : ""}</div>`;
+
+        container.innerHTML = `
+          <div class="snapshot-box" style="display:block;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <strong style="font-size:13px;">🌐 우리 도장 온라인 랭킹 (Firebase)</strong>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-top" id="btn-online-sync">지금 업로드</button>
+                <button class="btn-top" id="btn-online-refresh">새로고침</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input class="snapshot-input" id="online-nick-input" style="min-width:0;" maxlength="16" value="${myNick}" placeholder="내 닉네임 (예: 정이든)" />
+              <button class="btn-action secondary" style="width:auto;white-space:nowrap;padding:8px 12px;" id="btn-online-nick-save">닉네임 저장</button>
+            </div>
+            <div style="font-size:11px;color:#6c533c;">🛡️ 매크로/오토마우스 의심 감지 횟수: <strong>${flags}</strong>회 · 내 전투력: <strong>${fmt(myPower)}</strong></div>
+          </div>
+          <div class="member-list">${rowsHtml}</div>
+        `;
+
+        document.getElementById("btn-online-sync").onclick = () => window.OnlineDojang && window.OnlineDojang.syncNow();
+        document.getElementById("btn-online-refresh").onclick = () => window.OnlineDojang && window.OnlineDojang.refresh();
+        document.getElementById("btn-online-nick-save").onclick = () => {
+          const val = document.getElementById("online-nick-input").value;
+          if (window.OnlineDojang) window.OnlineDojang.setNickname(val);
+        };
+        container.querySelectorAll("[data-online-vs]").forEach(btn => {
+          btn.onclick = () => {
+            const targetPower = Number(btn.dataset.onlineVs || 0);
+            const targetNick = btn.dataset.onlineNick || "상대";
+            const win = myPower >= targetPower;
+            const bonus = win ? 500 : 150;
+            state.gold += bonus;
+            addSeasonPoints(win ? 40 : 10);
+            state.revengeLogs = pushRevengeLog({ type: "온라인", name: targetNick, power: targetPower, win });
+            DojoAudio.playSfx(win ? "win" : "lose");
+            showToast(win ? `⚔️ ${targetNick} 도장 승리! +${fmt(bonus)}` : `⚔️ ${targetNick} 도장 패배! +${fmt(bonus)}`);
+            saveState();
+            renderAll();
+            if (window.OnlineDojang) window.OnlineDojang.syncNow();
+          };
+        });
+      } else if (state.activeTab === "notice") {
+        container.innerHTML = `<div class="notice-card"><h3 class="notice-heading">📢 [업데이트] 12월 24일 실명 전환 안내</h3><div class="notice-meta">2026년 12월 24일(목요일)</div><table class="notice-table"><thead><tr><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>정지후</td><td>정유준</td></tr><tr><td>송태양</td><td>송민호</td></tr></tbody></table><div class="notice-warning">🔒 초대된 친구 전용 · 외부 유포 금지</div></div>`;
+      }
+    }
+
+    function renderAll() { window.state = state; window.comboCount = comboCount; renderTopBar(); renderStudents(); renderTab(); syncSoundButtons(); }
+
+    const stage = document.getElementById("dojang-stage");
+    stage.addEventListener("click", (e) => {
+      if (!firstTapDone) { firstTapDone = true; requestMobileFullscreen(); }
+      claimDailyAttendanceOnFirstTap();
+      DojoAudio.ensureCtx();
+      if (state.bgmOn) DojoAudio.startBgm();
+      DojoAudio.playSfx("kick");
+      const now = Date.now();
+      comboCount = (now - lastClickAt <= 1500) ? comboCount + 1 : 1;
+      lastClickAt = now;
+      const click = getClickValues(); state.sp += click.sp; state.gold += click.gold;
+      const rect = stage.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const ring = document.createElement("div"); ring.className = "kick-ring" + (comboCount >= 20 ? " fever-max" : comboCount >= 10 ? " fever-mid" : "");
+      ring.style.left = x + "px"; ring.style.top = y + "px"; stage.appendChild(ring); setTimeout(() => ring.remove(), 400);
+      const fx = document.createElement("div"); fx.className = "float-fx"; fx.style.left = x + "px"; fx.style.top = y + "px";
+      fx.textContent = `태권! +${fmt(click.sp)} / +${fmt(click.gold)}`; stage.appendChild(fx); setTimeout(() => fx.remove(), 880);
+      const sprites = document.querySelectorAll(".student-sprite");
+      if (sprites.length) { const spEl = sprites[Math.floor(Math.random() * sprites.length)]; spEl.classList.add("kicking"); setTimeout(() => spEl.classList.remove("kicking"), 160); }
+      renderTopBar();
+    });
+
+    document.getElementById("btn-fullscreen").onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else requestMobileFullscreen();
+    };
+
+    function moveStudentsRandomly() {
+      document.querySelectorAll(".student-sprite").forEach((el) => {
+        const idx = Number(el.dataset.idx), x = 4 + Math.random() * 72, y = 8 + Math.random() * 54;
+        spritePositions[idx] = { x, y }; el.style.left = x + "%"; el.style.top = y + "%";
+      });
+    }
+    function showRandomSpeechBubble() {
+      const sprites = document.querySelectorAll(".student-sprite"); if (!sprites.length) return;
+      const target = sprites[Math.floor(Math.random() * sprites.length)];
+      target.querySelector(".speech-bubble")?.remove();
+      const b = document.createElement("div"); b.className = "speech-bubble"; b.textContent = pick(SPEECH_LINES);
+      target.appendChild(b); setTimeout(() => b.remove(), 2500);
+    }
+
+    function triggerRandomEvent() {
+      if (eventActive) return; eventActive = true;
+      const popup = document.getElementById("event-popup"), card = document.getElementById("event-card");
+      popup.classList.add("show");
+      const bonusGold = Math.max(280, Math.round(getGoldPerSecond() * 18 + 250));
+      let hits = 0, timeLeft = 5.0;
+      card.innerHTML = `<h3 style="margin:0 0 6px;color:#b63426;">🔥 돌발! 송판 격파!</h3><p style="font-size:12.5px;margin:0;">5초 안에 15번 연타!</p><button class="board-btn" id="btn-smash">🪵</button><div style="font-weight:800;" id="smash-status">0 / 15 · 5.0초</div>`;
+      const timerId = setInterval(() => {
+        timeLeft -= 0.1; const st = document.getElementById("smash-status");
+        if (st) st.textContent = `${hits} / 15 · ${Math.max(0, timeLeft).toFixed(1)}초`;
+        if (timeLeft <= 0) { clearInterval(timerId); popup.classList.remove("show"); eventActive = false; DojoAudio.playSfx("lose"); }
+      }, 100);
+      const smashBtn = document.getElementById("btn-smash");
+      smashBtn.onclick = () => {
+        hits++;
+        smashBtn.classList.remove("crack-1", "crack-2", "crack-3");
+        if (hits >= 10) smashBtn.classList.add("crack-3");
+        else if (hits >= 5) smashBtn.classList.add("crack-2");
+        else if (hits >= 2) smashBtn.classList.add("crack-1");
+        DojoAudio.playSfx("smash");
+        if (hits >= 15) {
+          clearInterval(timerId);
+          state.gold += bonusGold; state.sp += 45; addSeasonPoints(20);
+          popup.classList.remove("show"); eventActive = false;
+          triggerSealStamp("격파 완료", `+${fmt(bonusGold)}`);
+          DojoAudio.playSfx("win"); showToast(`💥 완파! +${fmt(bonusGold)}`); saveState(); renderAll();
+        }
+      };
+    }
+
+    function renderHofModal() {
+      const mvp = getMvpAthlete();
+      const titleHtml = TITLES_POOL.map(t => {
+        const unlocked = state.unlockedTitles.includes(t.id);
+        const equipped = state.equippedTitleId === t.id;
+        return `<div class="ach-item ${unlocked ? "done" : ""}"><div><strong>${unlocked ? "🏅" : "🔒"} ${t.name}</strong><br /><span style="color:#6c533c;">${t.buff}</span></div><button class="btn-top" data-equip-title="${t.id}" ${!unlocked ? "disabled" : ""}>${!unlocked ? "미획득" : equipped ? "장착중" : "장착"}</button></div>`;
+      }).join("");
+
+      document.getElementById("hof-body").innerHTML = `
+        <div class="hof-stat">🏅 ${getDojangRank().title} (배율 x${getAchievementBonus().toFixed(2)}) · 출석 스트릭 ${state.streakDays}일</div>
+        <div class="hof-stat">🔥 시즌 ${fmt(state.seasonPoints)}pt · MVP ${mvp.name}</div>
+        <div style="font-size:12px;font-weight:900;margin:6px 0 4px;">장착 칭호</div>
+        ${titleHtml}
+        <div style="font-size:12px;font-weight:900;margin:8px 0 4px;">배지 덱 (최대 2개)</div>
+        <div class="deck-slots">${[0, 1].map(i => { const ach = ACHIEVEMENTS.find(a => a.id === state.equippedBadges[i]); return `<div class="deck-slot">슬롯 ${i + 1}: ${ach ? ach.name : "비어 있음"}</div>`; }).join("")}</div>
+        ${ACHIEVEMENTS.map(a => { const ok = a.check(state), eq = state.equippedBadges.includes(a.id); return `<div class="ach-item ${ok ? "done" : ""}"><div><strong>${ok ? "✅" : "⬜"} ${a.name}</strong><br /><span style="color:#6c533c;">${a.buff}</span></div><button class="btn-top" data-equip-badge="${a.id}" ${!ok ? "disabled" : ""}>${!ok ? "미달성" : eq ? "해제" : "장착"}</button></div>`; }).join("")}
+      `;
+      document.querySelectorAll("[data-equip-title]").forEach(btn => btn.onclick = () => {
+        state.equippedTitleId = btn.dataset.equipTitle;
+        DojoAudio.playSfx("buy"); saveState(); renderAll(); renderHofModal();
+      });
+      document.querySelectorAll("[data-equip-badge]").forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.equipBadge;
+        if (state.equippedBadges.includes(id)) state.equippedBadges = state.equippedBadges.filter(x => x !== id);
+        else { if (state.equippedBadges.length >= 2) state.equippedBadges.shift(); state.equippedBadges.push(id); }
+        DojoAudio.playSfx("buy"); saveState(); renderAll(); renderHofModal();
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.activeTab = btn.dataset.tab; if (state.activeTab === "notice") { state.seenNoticeVersion = NOTICE_VERSION; saveState(); } renderTab(); });
+    document.getElementById("btn-open-settings").onclick = () => { syncSoundButtons(); document.getElementById("modal-settings").classList.add("show"); };
+    document.getElementById("btn-toggle-bgm").onclick = () => { state.bgmOn = !state.bgmOn; if (state.bgmOn) DojoAudio.startBgm(); else DojoAudio.stopBgm(); syncSoundButtons(); saveState(); };
+    document.getElementById("btn-toggle-sfx").onclick = () => { state.sfxOn = !state.sfxOn; if (state.sfxOn) { DojoAudio.ensureCtx(); DojoAudio.playSfx("buy"); } syncSoundButtons(); saveState(); };
+    document.getElementById("bgm-vol-slider").oninput = (e) => { state.bgmVolume = Number(e.target.value) / 100; syncSoundButtons(); saveState(); };
+    document.getElementById("sfx-vol-slider").oninput = (e) => { state.sfxVolume = Number(e.target.value) / 100; syncSoundButtons(); saveState(); };
+    document.getElementById("btn-reset-game").onclick = () => { if (!confirm("처음부터 다시 시작할까요?")) return; localStorage.removeItem(SAVE_KEY); localStorage.removeItem(REVENGE_KEY); DojoAudio.stopBgm(); state = createDefaultState(); spritePositions = {}; comboCount = 0; document.getElementById("modal-settings").classList.remove("show"); renderAll(); };
+    document.getElementById("btn-export-json").onclick = () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "taekwondo_dojang_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        DojoAudio.playSfx("buy");
+        showToast("💾 JSON 백업 파일이 저장되었습니다!");
+      } catch {
+        showToast("백업 내보내기에 실패했습니다.");
+      }
+    };
+    document.getElementById("btn-import-json").onclick = () => {
+      document.getElementById("input-import-json").click();
+    };
+    document.getElementById("input-import-json").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed.gold !== "number" || !Array.isArray(parsed.recruitedIndices)) throw new Error("invalid");
+          localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          spritePositions = {};
+          comboCount = 0;
+          DojoAudio.playSfx("win");
+          showToast("✅ JSON 백업 복원 완료!");
+          document.getElementById("modal-settings").classList.remove("show");
+          renderAll();
+        } catch {
+          DojoAudio.playSfx("lose");
+          showToast("올바른 JSON 백업 파일이 아닙니다.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    };
+    document.getElementById("btn-open-hof").onclick = () => { renderHofModal(); document.getElementById("modal-hof").classList.add("show"); };
+    document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("show"));
+
+    setInterval(() => {
+      state.gold += getGoldPerSecond();
+      if (state.masters.length > 0) state.sp += state.masters.length * 8;
+      state.playSeconds++; state.ageSec++;
+      if (Date.now() - lastClickAt > 1500 && comboCount > 0) comboCount = 0;
+      if (state.demoMission) { state.demoMission.secLeft--; if (state.demoMission.secLeft <= 0) { const m = state.demoMission; state.gold += m.gold; state.fame += m.fame; state.sp += m.sp; addSeasonPoints(45); state.demoMission = null; DojoAudio.playSfx("win"); showToast(`🎪 [${m.name}] 복귀!`); renderStudents(); } }
+      if (state.ageSec % AGE_CYCLE_SEC === 0) { state.ages = state.ages.map(a => Math.min(45, a + 1)); showToast("🎂 관원들 나이 +1세!"); renderStudents(); }
+      if (state.examOpen) { state.examRemainingSec--; if (state.examRemainingSec <= 0) { state.examOpen = false; state.nextExamInSec = EXAM_CYCLE_SEC; showToast("📋 심사 종료"); } }
+      else { state.nextExamInSec--; if (state.nextExamInSec <= 0) { state.examOpen = true; state.examRemainingSec = EXAM_WINDOW_SEC; showToast("🏛️ 심사 오픈!"); } }
+      renderTopBar();
+      if (["recruit", "kukkiwon", "demo", "rival", "tournament"].includes(state.activeTab)) renderTab();
+      eventTimer--;
+      if (eventTimer <= 0) { eventTimer = 28 + Math.floor(Math.random() * 18); triggerRandomEvent(); }
+      saveState();
+    }, 1000);
+
+    setInterval(moveStudentsRandomly, 3200);
+    setInterval(showRandomSpeechBubble, 3600);
+    renderAll();
+    setTimeout(showRandomSpeechBubble, 900);
+  </script>
+  <script>
+    window.state = state;
+    window.getProgramPower = getProgramPower;
+    window.getDojangRank = getDojangRank;
+    window.getBelt = getBelt;
+    window.showToast = showToast;
+    window.renderTab = renderTab;
+    window.saveState = saveState;
+    window.renderAll = renderAll;
+    window.addSeasonPoints = addSeasonPoints;
+  </script>
+
+  <!-- Firebase Online Leaderboard & Anti-AutoClick Guard -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDocs, query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBHoMvnQhad5Ba3k2H4cwFRMcMzfYz-WOY",
+      authDomain: "taekwondo-dad8a.firebaseapp.com",
+      projectId: "taekwondo-dad8a",
+      storageBucket: "taekwondo-dad8a.firebasestorage.app",
+      messagingSenderId: "515724925010",
+      appId: "1:515724925010:web:36d47c5f992b301df2a78b",
+      measurementId: "G-DDYJF1VDED"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const COLLECTION_NAME = "dojang_rankings_v16";
+
+    function getDeviceId() {
+      const key = "tae_online_uid_v16";
+      let uid = localStorage.getItem(key);
+      if (!uid) {
+        uid = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(key, uid);
+      }
+      return uid;
+    }
+
+    function getNickname() {
+      const saved = localStorage.getItem("tae_online_nick_v16");
+      if (saved && saved.trim()) return saved.trim().slice(0, 16);
+      const fallback = (window.state && Array.isArray(window.state.names) && window.state.names[0]) ? window.state.names[0] : "관원";
+      return fallback;
+    }
+
+    async function syncMyRanking(forceToast = false) {
+      if (!window.state) return;
+      const uid = getDeviceId();
+      const nick = getNickname();
+      const s = window.state;
+      const power = typeof window.getProgramPower === "function" ? window.getProgramPower() : 0;
+      const rankTitle = typeof window.getDojangRank === "function" ? window.getDojangRank().title : "동네 태권도장";
+      const beltObj = typeof window.getBelt === "function" ? window.getBelt(s.highestBeltIdx || 0) : { poom: "흰띠" };
+      const antiCheatFlags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0");
+
+      const payload = {
+        uid,
+        nickname: nick,
+        rankTitle,
+        highestBelt: beltObj.poom || "흰띠",
+        power: Math.max(0, Math.min(9999999, Math.floor(power))),
+        fame: Math.max(0, Math.min(9999999, Math.floor(s.fame || 0))),
+        seasonPoints: Math.max(0, Math.min(9999999, Math.floor(s.seasonPoints || 0))),
+        recruited: Array.isArray(s.recruitedIndices) ? s.recruitedIndices.length : 1,
+        rivalWins: Math.max(0, Math.floor(s.rivalWins || 0)),
+        antiCheatFlags,
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        await setDoc(doc(db, COLLECTION_NAME, uid), payload, { merge: true });
+        window.OnlineDojang.lastSyncError = "";
+        if (forceToast && typeof window.showToast === "function") {
+          window.showToast("🌐 온라인 랭킹 동기화 완료!");
+        }
+      } catch (err) {
+        window.OnlineDojang.lastSyncError = (err && err.message) ? err.message : "Firestore 연결 실패";
+        if (forceToast && typeof window.showToast === "function") {
+          window.showToast("⚠️ 랭킹 업로드 실패 (Firestore 규칙 확인)");
+        }
+      }
+    }
+
+    async function fetchTopRankings() {
+      try {
+        const q = query(collection(db, COLLECTION_NAME), orderBy("seasonPoints", "desc"), limit(20));
+        const snap = await getDocs(q);
+        const rows = [];
+        snap.forEach(d => rows.push(d.data()));
+        window.OnlineDojang.rows = rows;
+        window.OnlineDojang.lastSyncError = "";
+      } catch (err) {
+        window.OnlineDojang.lastSyncError = (err && err.message) ? err.message : "Firestore 읽기 실패";
+      }
+      if (window.state && window.state.activeTab === "online" && typeof window.renderTab === "function") {
+        window.renderTab();
+      }
+    }
+
+    window.OnlineDojang = {
+      rows: [],
+      lastSyncError: "",
+      getNickname,
+      setNickname(name) {
+        const clean = String(name || "").trim().slice(0, 16);
+        if (!clean) return;
+        localStorage.setItem("tae_online_nick_v16", clean);
+        syncMyRanking(true).then(fetchTopRankings);
+      },
+      syncNow: () => syncMyRanking(true).then(fetchTopRankings),
+      refresh: fetchTopRankings
+    };
+
+    const clickIntervals = [];
+    let lastStageClick = 0;
+    document.addEventListener("click", (e) => {
+      const stage = document.getElementById("dojang-stage");
+      if (!stage || !stage.contains(e.target)) return;
+      const now = performance.now();
+      if (lastStageClick > 0) {
+        const dt = now - lastStageClick;
+        clickIntervals.push(dt);
+        if (clickIntervals.length > 12) clickIntervals.shift();
+        if (clickIntervals.length >= 8) {
+          const avg = clickIntervals.reduce((a, b) => a + b, 0) / clickIntervals.length;
+          const variance = clickIntervals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / clickIntervals.length;
+          const stdDev = Math.sqrt(variance);
+          if (avg < 45 && stdDev < 4) {
+            const flags = Number(localStorage.getItem("tae_autoclick_flags_v16") || "0") + 1;
+            localStorage.setItem("tae_autoclick_flags_v16", String(flags));
+            if (window.comboCount) window.comboCount = 0;
+            if (typeof window.showToast === "function") {
+              window.showToast("🛡️ 매크로/오토마우스 의심 감지! 콤보 초기화");
+            }
+            clickIntervals.length = 0;
+          }
+        }
+      }
+      lastStageClick = now;
+    }, true);
+
+    setTimeout(() => {
+      syncMyRanking(false).then(fetchTopRankings);
+    }, 1500);
+    setInterval(() => {
+      syncMyRanking(false).then(fetchTopRankings);
+    }, 30000);
+  </script>
+</body>
+</html>
