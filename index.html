@@ -138,23 +138,25 @@
     }
     .btn-play-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #7b570d; }
 
-    /* 포털 탭 (3등분 고정) */
+    /* 포털 탭 (4등분 고정) */
     .portal-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       margin-bottom: 10px;
     }
     .portal-tab {
-      padding: 8px 4px;
+      padding: 8px 2px;
       border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--bg-panel);
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .portal-tab.active {
       background: var(--cinnabar);
@@ -173,6 +175,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       margin: 0 0 10px;
       font-size: 13.5px;
       font-weight: 900;
@@ -202,15 +205,18 @@
     }
     textarea { resize: vertical; min-height: 58px; width: 100%; }
     .btn-sm {
-      padding: 6px 11px;
+      padding: 6px 10px;
       border: none;
       border-radius: 7px;
       background: var(--gold-deep);
       color: #1f140c;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
     .btn-sm.secondary { background: var(--indigo); color: #fff; }
     .btn-sm.danger { background: var(--cinnabar); color: #fff; }
@@ -260,6 +266,92 @@
       margin-bottom: 6px;
       border: 1px solid rgba(242, 207, 112, 0.2);
       font-size: 11.5px;
+    }
+
+    /* 포털 내 가이드북 스타일 */
+    .guide-book {
+      background: var(--hanji);
+      color: #241911;
+      border: 2px solid var(--gold-deep);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .guide-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px;
+      background: #efe2c8;
+      border-bottom: 1.5px solid #cbb186;
+    }
+    .guide-toc button {
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      color: #3a2414;
+      background: #fffdf8;
+      border: 1px solid #b99b6b;
+      border-radius: 999px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .guide-sections {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-sec {
+      background: #fffdf8;
+      border: 1px solid #cbb186;
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .guide-sec h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--cinnabar);
+      border-bottom: 1px solid #ead8b7;
+      padding-bottom: 4px;
+    }
+    .guide-sec ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .guide-sec li + li { margin-top: 3px; }
+    .guide-shot {
+      margin: 6px 0;
+      border: 1.5px dashed #b49664;
+      border-radius: 8px;
+      background: #fbf4e6;
+      overflow: hidden;
+      text-align: center;
+    }
+    .guide-shot img {
+      display: block;
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+    }
+    .guide-shot span {
+      display: block;
+      font-size: 9.5px;
+      color: #6c533c;
+      padding: 4px 6px;
+      border-top: 1px solid #e6d5b5;
+    }
+    .guide-warn {
+      margin-top: 6px;
+      background: #fdeae7;
+      border: 1px solid var(--cinnabar);
+      color: #8c2319;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 7px;
+      padding: 6px 8px;
     }
 
     /* 게임 런처 오버레이 */
@@ -366,7 +458,7 @@
 
     <div class="portal-scroll">
       <section class="hero">
-        <div class="hero-badge">SEASON 2026 탭 한 번의 기합 대한민국 No.1 도장으로!</div>
+        <div class="hero-badge">2027 정미년 · 붉은 양의 해</div>
         <h1>태권도장 키우기</h1>
         <p>관원 26명 모집부터 국기원 승단, 시범단 파견까지.<br />아래 버튼을 누르면 이 화면 비율 그대로 실행됩니다.</p>
         <button class="btn-play-main" id="btn-launch-game">▶ 게임 플레이</button>
@@ -376,6 +468,7 @@
         <button class="portal-tab active" data-view="community">💬 커뮤니티</button>
         <button class="portal-tab" data-view="ranking">🏆 랭킹</button>
         <button class="portal-tab" data-view="notice">📢 공지</button>
+        <button class="portal-tab" data-view="guide">📖 가이드</button>
       </nav>
 
       <section class="panel" id="view-community">
@@ -421,8 +514,7 @@
             <div class="post-title">[v17] 사범 임명·명예 졸업 수정 &amp; 2027 붉은 양의 해 예고</div>
             <div class="post-body">• 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정
 • 2027 정미년(붉은 양의 해) 스킨·칭호·이벤트 준비 중
-• 모바일(360px~480px) 상단바·탭·VS 버튼 잘림 개선
-• 포털 가이드 추가</div>
+• 모바일(360px~480px) 상단바·탭·VS 버튼 잘림 개선</div>
             <div class="post-foot"><span>GM이든</span><span>2026-12-31</span></div>
           </div>
 
@@ -433,6 +525,77 @@
 • 기기 변경·브라우저 초기화 전 JSON 내보내기로 백업해 주세요.
 • 초대된 인원 전용 포털입니다. 외부 유포 금지</div>
             <div class="post-foot"><span>GM이든</span><span>2026-12-31</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="view-guide" style="display:none;">
+        <div class="section-title">
+          <span>📖 v17 공식 가이드북</span>
+          <a class="btn-sm secondary" href="./guide.html" target="_blank" rel="noopener">새창/인쇄</a>
+        </div>
+        <div class="guide-book">
+          <div class="guide-toc">
+            <button type="button" data-jump="g-sec1">1. 조작·피버</button>
+            <button type="button" data-jump="g-sec2">2. 성장 루트</button>
+            <button type="button" data-jump="g-sec3">3. 뽑기·스킨</button>
+            <button type="button" data-jump="g-sec4">4. 시설·온라인</button>
+            <button type="button" data-jump="g-sec5">5. 출석·점검</button>
+          </div>
+          <div class="guide-sections">
+            <div class="guide-sec" id="g-sec1">
+              <h4>1. 기본 조작 &amp; 피버 콤보</h4>
+              <div class="guide-shot">
+                <img src="./images/guide-stage.png" alt="도장 연타 화면" onerror="this.style.display='none'" />
+                <span>스크린샷: ./images/guide-stage.png</span>
+              </div>
+              <ul>
+                <li>도장 바닥 연타로 <strong>기합(SP)</strong>·<strong>수강료</strong> 획득, 1.5초 내 연속 탭 시 최대 <strong>x1.6</strong>.</li>
+                <li>돌발 송판 격파는 <strong>5초 내 15회</strong> 연타 시 보너스 지급.</li>
+              </ul>
+            </div>
+
+            <div class="guide-sec" id="g-sec2">
+              <h4>2. 성장 루트 (모집 → 사범·졸업)</h4>
+              <div class="guide-shot">
+                <img src="./images/guide-career.png" alt="사범 임명 및 명예 졸업 화면" onerror="this.style.display='none'" />
+                <span>스크린샷: ./images/guide-career.png</span>
+              </div>
+              <ul>
+                <li><strong>심사 중</strong> 타이머가 열렸을 때 승급하고, 1품(단)~4품(단)은 <strong>국기원</strong> 탭에서 응시.</li>
+                <li>20세 이상 + 4단(4품)에서 <strong>사범 임명</strong>(초당 기합 +8) 또는 <strong>명예 졸업</strong>(영구 수익 +15%).</li>
+              </ul>
+            </div>
+
+            <div class="guide-sec" id="g-sec3">
+              <h4>3. 뽑기 · 칭호 · 스킨 · 배지</h4>
+              <ul>
+                <li>골드/기합 뽑기로 칭호·스킨 획득, <strong>명예의 전당(🏆)</strong>에서 배지 덱(최대 2개) 장착.</li>
+                <li>2027 정미년 전설: <strong>정미년의 수호자</strong> 칭호, <strong>홍양(紅羊) 도복</strong> 스킨.</li>
+              </ul>
+            </div>
+
+            <div class="guide-sec" id="g-sec4">
+              <h4>4. 시설 · 대회 · 라이벌 · 온라인</h4>
+              <ul>
+                <li><strong>시설/수련</strong>으로 수용·초당 수익·전투력 강화, <strong>라이벌</strong> 스냅샷 VS 및 리벤지 로그 지원.</li>
+                <li>매크로/오토마우스 감지 시 콤보가 초기화됩니다.</li>
+              </ul>
+            </div>
+
+            <div class="guide-sec" id="g-sec5">
+              <h4>5. 출석 · 백업 · 서버 점검</h4>
+              <div class="guide-shot">
+                <img src="./images/guide-backup.png" alt="JSON 백업 화면" onerror="this.style.display='none'" />
+                <span>스크린샷: ./images/guide-backup.png</span>
+              </div>
+              <ul>
+                <li>매일 첫 탭 시 출석 보상 및 심사 합격률 보너스(최대 +15%).</li>
+                <li>점검 시간: <strong>오전 11:00 ~ 익일 오후 12:00 (KST)</strong>.</li>
+                <li>기기 변경 전 <strong>설정 → JSON 내보내기</strong> 필수.</li>
+              </ul>
+              <div class="guide-warn">🔒 초대된 친구 전용 포털 · 외부 유포 금지</div>
+            </div>
           </div>
         </div>
       </section>
@@ -469,8 +632,8 @@
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     // 점검 스위치: 점검 중이면 true, 끝나면 false
-    const MAINTENANCE_MODE = false;
-    const MAINTENANCE_TIME = "오전 11:00 ~ 익일 오후 12:00 (KST)";
+    const MAINTENANCE_MODE = true;
+    const MAINTENANCE_TIME = "오전 05:00 ~ 익일 오후 12:00 (KST)";
     const ALLOW_PREVIEW_CLOSE = false; // 본인 화면 확인용으로만 true
 
     const maintPopup = document.getElementById("maint-popup");
@@ -531,10 +694,17 @@
       btn.onclick = () => {
         const view = btn.dataset.view;
         document.querySelectorAll(".portal-tab").forEach(b => b.classList.toggle("active", b === btn));
-        ["community", "ranking", "notice"].forEach(v => {
+        ["community", "ranking", "notice", "guide"].forEach(v => {
           document.getElementById("view-" + v).style.display = (v === view) ? "block" : "none";
         });
         if (view === "ranking") loadRankings();
+      };
+    });
+
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.onclick = () => {
+        const target = document.getElementById(btn.dataset.jump);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       };
     });
 
