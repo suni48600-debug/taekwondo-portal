@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>태권도장 키우기 v16 · Mobile (Animation)</title>
+  <title>태권도장 키우기 v17 · 2027 정미년 에디션</title>
   <style>
     :root {
       --wood-dark: #3d2616;
@@ -113,8 +113,8 @@
 
     .stat-pill.compact {
       justify-content: center;
-      padding: 2px 3px;
-      font-size: 9px;
+      padding: 2px 2px;
+      font-size: 8.8px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -215,6 +215,11 @@
         repeating-linear-gradient(90deg, rgba(255,240,248,0.14) 0 36px, rgba(90,35,60,0.07) 36px 72px),
         linear-gradient(180deg, #9d5b7a, #6c3a52);
     }
+    .dojang-stage.skin-red-sheep .dojang-floor {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,212,59,0.14) 0 36px, rgba(120,18,18,0.12) 36px 72px),
+        linear-gradient(180deg, #a12020, #5c0f0f);
+    }
 
     .dojang-stage.legend-flash {
       box-shadow: inset 0 0 0 5px var(--gold-bright), inset 0 0 36px rgba(242, 207, 112, 0.85);
@@ -223,8 +228,8 @@
     .dojang-wall {
       position: relative;
       height: auto;
-      min-height: 68px;
-      max-height: 92px;
+      min-height: 66px;
+      max-height: 88px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -255,8 +260,8 @@
 
     .taegeukgi {
       flex: 0 0 auto;
-      width: 52px;
-      height: 34px;
+      width: 50px;
+      height: 32px;
       background: #ffffff;
       border: 1.5px solid #2b1d12;
       position: relative;
@@ -267,8 +272,8 @@
     }
 
     .taegeuk-circle {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: linear-gradient(180deg, #cd2e3a 50%, #0047a0 50%);
       transform: rotate(33deg);
@@ -279,8 +284,8 @@
     .taegeuk-circle::after {
       content: "";
       position: absolute;
-      width: 8px;
-      height: 8px;
+      width: 7.5px;
+      height: 7.5px;
       border-radius: 50%;
       top: 50%;
       transform: translateY(-50%);
@@ -391,6 +396,9 @@
     }
     .student-sprite.skin-sakura .student-avatar {
       filter: drop-shadow(0 0 8px rgba(247, 131, 172, 0.95)) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.28));
+    }
+    .student-sprite.skin-red-sheep .student-avatar {
+      filter: drop-shadow(0 0 9px rgba(255, 212, 59, 0.95)) drop-shadow(0 0 5px rgba(220, 38, 38, 0.95));
     }
     .student-belt-dot { width: 28px; height: 5px; border-radius: 3px; margin-top: -2px; border: 1px solid rgba(0,0,0,0.45); }
 
@@ -535,8 +543,8 @@
       border-radius: 0;
       background: transparent;
       color: #432b18;
-      font-size: 9.2px;
-      letter-spacing: -0.4px;
+      font-size: 8.8px;
+      letter-spacing: -0.45px;
       font-weight: 800;
       text-align: center;
       border-right: 1px solid rgba(90, 58, 28, 0.22);
@@ -640,6 +648,7 @@
       width: auto !important;
       min-width: 48px;
       padding: 7px 10px;
+      white-space: nowrap;
     }
 
     .revenge-list { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
@@ -676,9 +685,9 @@
     .skin-chip.active { background: #2b1a0e; color: var(--gold-bright); border-color: var(--gold); }
 
     .notice-card { background: #fffdf8; border: 2px solid #c9ae82; border-radius: 12px; padding: 11px; line-height: 1.5; margin-bottom: 10px; }
-    .notice-heading { font-size: 13.5px; font-weight: 900; color: var(--cinnabar); margin: 0 0 6px; }
-    .notice-meta { background: #fff4d6; border: 1px solid #dcc28e; border-radius: 9px; padding: 6px 9px; margin: 7px 0; font-size: 11.5px; }
-    .notice-table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 11.5px; }
+    .notice-heading { font-size: 13px; font-weight: 900; color: var(--cinnabar); margin: 0 0 6px; }
+    .notice-meta { background: #fff4d6; border: 1px solid #dcc28e; border-radius: 9px; padding: 6px 9px; margin: 7px 0; font-size: 11px; }
+    .notice-table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 11px; }
     .notice-table th, .notice-table td { border: 1px solid #cdb38a; padding: 6px 7px; text-align: center; }
     .notice-table th { background: #efe0c4; color: var(--wood-dark); font-weight: 900; }
     .notice-warning { background: #fdeae7; border: 1.5px solid var(--cinnabar); border-radius: 9px; padding: 7px 9px; font-size: 10.5px; font-weight: 800; color: #8c2319; margin: 7px 0; }
@@ -945,10 +954,10 @@
 
   <script>
     const athletes = [
-      "정이든", "정유준", "강승후", "박시우", "최현우", "이준서",
+      "정이든", "정유준", "강승후", "박시우", "최현우", "이민혁",
       "송민호", "송태풍", "김하준", "김민준", "우서연", "변지유",
       "이수아", "김하린", "김지안", "이서현", "박예나", "이다은",
-      "고민준", "신우진", "나태양", "추지한", "추은찬", "강수아",
+      "고지우", "신우진", "나태양", "추지한", "추은찬", "강수아",
       "고다은", "함건우"
     ];
 
@@ -971,14 +980,16 @@
       { id: "kicks", name: "발차기 소년", buff: "클릭 기합 +10%", rarity: "common", spMult: 1.1 },
       { id: "iron_shin", name: "무쇠 정강이", buff: "전투력 +12%", rarity: "rare", powerMult: 1.12 },
       { id: "poomsae_master", name: "품새의 혼", buff: "심사 합격률 +8%", rarity: "rare", examBonus: 8 },
-      { id: "golden_dojang", name: "황금 도장 관장", buff: "수강료 +15% · 전투력 +10%", rarity: "legend", goldMult: 1.15, powerMult: 1.1 }
+      { id: "golden_dojang", name: "황금 도장 관장", buff: "수강료 +15% · 전투력 +10%", rarity: "legend", goldMult: 1.15, powerMult: 1.1 },
+      { id: "red_sheep_2027", name: "정미년의 수호자", buff: "수강료 +18% · 기합 +12%", rarity: "legend", goldMult: 1.18, spMult: 1.12 }
     ];
 
     const SKIN_POOL = [
       { id: "default", name: "기본 도복", cls: "", label: "기본", rarity: "common", goldMult: 1.0, spMult: 1.0 },
       { id: "crimson", name: "홍염 띠·도복", cls: "skin-crimson", label: "홍염", rarity: "rare", goldMult: 1.08, spMult: 1.05 },
       { id: "dragon", name: "청룡 기합 이펙트", cls: "skin-dragon", label: "청룡", rarity: "epic", goldMult: 1.12, spMult: 1.12 },
-      { id: "sakura", name: "벚꽃 수련복", cls: "skin-sakura", label: "벚꽃", rarity: "legend", goldMult: 1.2, spMult: 1.15 }
+      { id: "sakura", name: "벚꽃 수련복", cls: "skin-sakura", label: "벚꽃", rarity: "legend", goldMult: 1.2, spMult: 1.15 },
+      { id: "red_sheep", name: "홍양(紅羊) 도복", cls: "skin-red-sheep", label: "홍양", rarity: "legend", goldMult: 1.22, spMult: 1.18 }
     ];
 
     const DEMO_MISSIONS = [
@@ -1052,12 +1063,12 @@
       { id: "national", name: "전국 꿈나무 왕중왕전", difficulty: 190, fame: 140, reward: 12000, cooldown: 90 }
     ];
 
-    const SPEECH_LINES = ["태권!", "1품 따면 시범단 갈래요!", "라이벌 도장 이기자!", "국기원 심사 꼭 붙을래요!", "공연 파견 가고 싶어요!"];
+    const SPEECH_LINES = ["태권!", "1품 따면 시범단 갈래요!", "라이벌 도장 이기자!", "국기원 심사 꼭 붙을래요!", "2027 정미년 파이팅!"];
     const AVATARS = ["🥋", "👦", "🧒", "🧑", "💪", "⚡", "🐯", "🦅", "🔥", "⭐", "🥋", "👧", "🧒", "👩", "💪", "⚡", "🐯", "⭐"];
 
     const EXAM_CYCLE_SEC = 300, EXAM_WINDOW_SEC = 45, AGE_CYCLE_SEC = 1800;
     const REROLL_SP_COST = 500, GACHA_GOLD_COST = 1200, GACHA_SP_COST = 800, EVENT_GOLD_COST = 5000, SKIP_CD_GOLD_COST = 1500;
-    const NOTICE_VERSION = "2026-12-24", SAVE_KEY = "taekwondo_dojang_save_v16", REVENGE_KEY = "taekwondo_revenge_logs_v16";
+    const NOTICE_VERSION = "2026-12-31-v17", SAVE_KEY = "taekwondo_dojang_save_v16", REVENGE_KEY = "taekwondo_revenge_logs_v16";
 
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function rollTrait() {
@@ -1361,7 +1372,7 @@
     function getComboMult() { return Math.min(1.6, 1 + Math.floor(comboCount / 5) * 0.1); }
     function syncStageTheme() {
       const st = document.getElementById("dojang-stage"), mat = document.getElementById("floor-mat"), skin = getEquippedSkin();
-      st.classList.remove("tier-gu", "tier-si", "tier-national", "skin-crimson", "skin-dragon", "skin-sakura");
+      st.classList.remove("tier-gu", "tier-si", "tier-national", "skin-crimson", "skin-dragon", "skin-sakura", "skin-red-sheep");
       if (state.fame >= 600) st.classList.add("tier-national");
       else if (state.fame >= 300) st.classList.add("tier-si");
       else if (state.fame >= 100) st.classList.add("tier-gu");
@@ -1370,7 +1381,7 @@
       if (comboCount >= 20) mat.classList.add("fever-max", "aura-gold");
       else if (comboCount >= 10) mat.classList.add("fever-mid");
       document.querySelectorAll(".student-sprite").forEach(sp => {
-        sp.classList.remove("skin-crimson", "skin-dragon", "skin-sakura");
+        sp.classList.remove("skin-crimson", "skin-dragon", "skin-sakura", "skin-red-sheep");
         if (skin.cls) sp.classList.add(skin.cls);
         sp.classList.toggle("aura-gold", comboCount >= 20);
       });
@@ -1604,6 +1615,45 @@
           state.traits[picked] = rollTrait(); state.recruitedIndices.push(picked); state.selectedIdx = picked;
           addSeasonPoints(20); DojoAudio.playSfx("buy"); showToast(`🎲 ${state.names[picked]} 입단!`); saveState(); renderAll();
         };
+        // 사범 임명 버튼 연결
+        const mBtn = document.getElementById("btn-make-master");
+        if (mBtn && canCareer && !isMaster) mBtn.onclick = () => {
+          if (state.masters.includes(selIdx)) return;
+          state.masters.push(selIdx);
+          state.fame += 30;
+          addSeasonPoints(60);
+          triggerSealStamp("사범 임명", `${selName} · 초당 기합 +8`);
+          DojoAudio.playSfx("win");
+          showToast(`🥋 ${selName} 사범 임명 완료! (명성 +30)`);
+          saveState();
+          renderAll();
+        };
+        // 명예 졸업 버튼 연결
+        const gBtn = document.getElementById("btn-graduate");
+        if (gBtn && canCareer) gBtn.onclick = () => {
+          if (state.recruitedIndices.length <= 1) {
+            showToast("최소 1명의 관원은 도장에 남아야 합니다!");
+            return;
+          }
+          if (!confirm(`${selName} 관원을 명예 졸업시킬까요? (전체 수익 +15%)`)) return;
+          state.graduates.push({
+            name: selName,
+            age: selAge,
+            beltIdx: selBeltIdx,
+            date: getKstDateKey()
+          });
+          state.recruitedIndices = state.recruitedIndices.filter(i => i !== selIdx);
+          state.masters = state.masters.filter(i => i !== selIdx);
+          state.demoTeam = state.demoTeam.filter(i => i !== selIdx);
+          state.selectedIdx = state.recruitedIndices[0] ?? 0;
+          state.fame += 50;
+          addSeasonPoints(120);
+          triggerSealStamp("명예 졸업", `${selName} · 영구 배율 +15%`);
+          DojoAudio.playSfx("win");
+          showToast(`🎓 ${selName} 명예 졸업! (명성 +50, 시즌 +120pt)`);
+          saveState();
+          renderAll();
+        };
       } else if (state.activeTab === "kukkiwon") {
         const isDan = selAge >= 15, kwBelts = BELTS.map((b, idx) => ({ ...b, idx })).filter(b => b.kukkiwon);
         const title = getEquippedTitle();
@@ -1725,7 +1775,19 @@
           saveState(); renderAll(); window.OnlineDojang?.syncNow();
         });
       } else if (state.activeTab === "notice") {
-        container.innerHTML = `<div class="notice-card"><h3 class="notice-heading">📢 [업데이트] 12월 24일 실명 전환 안내</h3><div class="notice-meta">2026년 12월 24일(목요일)</div><table class="notice-table"><thead><tr><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>정지후</td><td>정유준</td></tr><tr><td>송태양</td><td>송민호</td></tr></tbody></table><div class="notice-warning">🔒 초대된 친구 전용 · 외부 유포 금지</div></div>`;
+        container.innerHTML = `
+          <div class="notice-card">
+            <h3 class="notice-heading">📢 2027년 1월 1일 점검 정상화 안내 &amp; 2027 정미년</h3>
+            <div class="notice-meta">2026년 12월 31일 · 붉은 양의 해 기념</div>
+            <div class="item-desc" style="color:#241911;line-height:1.5;">
+              • 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정<br />
+              • 신규 전설 칭호 <strong>정미년의 수호자</strong> 추가<br />
+              • 신규 전설 스킨 <strong>홍양(紅羊) 도복</strong> 추가<br />
+              • 모바일(360px~480px) 상단바·탭·VS 버튼 비율 조정
+            </div>
+            <div class="notice-warning">🔒 초대된 친구 전용 · 외부 유포 금지</div>
+          </div>
+        `;
       }
     }
 
@@ -1806,7 +1868,7 @@
         return `<div class="ach-item ${unlocked ? "done" : ""}"><div><strong>${unlocked ? "🏅" : "🔒"} ${t.name}</strong><br /><span style="color:#6c533c;">${t.buff}</span></div><button class="btn-top" data-equip-title="${t.id}" ${!unlocked ? "disabled" : ""}>${!unlocked ? "미획득" : equipped ? "장착중" : "장착"}</button></div>`;
       }).join("");
       document.getElementById("hof-body").innerHTML = `
-        <div class="hof-stat">🏅 ${getDojangRank().title} (배율 x${getAchievementBonus().toFixed(2)}) · 출석 스트릭 ${state.streakDays}일</div>
+        <div class="hof-stat">🏅 ${getDojangRank().title} (배율 x${getAchievementBonus().toFixed(2)}) · 출석 스트릭 ${state.streakDays}일 · 졸업 ${state.graduates.length}명</div>
         <div class="hof-stat">🔥 시즌 ${fmt(state.seasonPoints)}pt · MVP ${mvp.name}</div>
         <div style="font-size:12px;font-weight:900;margin:6px 0 4px;">장착 칭호</div>${titleHtml}
         <div style="font-size:12px;font-weight:900;margin:8px 0 4px;">배지 덱 (최대 2개)</div>
