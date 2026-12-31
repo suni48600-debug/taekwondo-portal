@@ -85,7 +85,7 @@
       padding: 10px 10px calc(18px + env(safe-area-inset-bottom));
     }
 
-    /* 히어로 배너 (게임 상단 비율에 맞춘 컴팩트형) */
+    /* 히어로 배너 */
     .hero {
       border-radius: 14px;
       padding: 20px 14px;
@@ -241,7 +241,7 @@
     .cat-badge.tip { background: #2f9e44; }
     .cat-badge.rival { background: var(--cinnabar); }
     .post-title { font-size: 12.5px; font-weight: 900; color: #fff; margin: 2px 0; }
-    .post-body { font-size: 11.5px; color: #e8dcc8; line-height: 1.4; white-space: pre-wrap; margin: 4px 0 8px; }
+    .post-body { font-size: 11.5px; color: #e8dcc8; line-height: 1.45; white-space: pre-wrap; margin: 4px 0 8px; }
     .post-foot {
       display: flex;
       align-items: center;
@@ -262,7 +262,7 @@
       font-size: 11.5px;
     }
 
-    /* 게임 런처 오버레이 (포털 프레임 480px 안쪽에 딱 맞게) */
+    /* 게임 런처 오버레이 */
     .game-overlay {
       position: absolute;
       inset: 0;
@@ -295,7 +295,7 @@
       position: absolute;
       inset: 0;
       z-index: 400;
-      background: rgba(12, 8, 5, 0.82);
+      background: rgba(12, 8, 5, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -366,7 +366,7 @@
 
     <div class="portal-scroll">
       <section class="hero">
-        <div class="hero-badge">SEASON 2026 · MOBILE PORTAL</div>
+        <div class="hero-badge">2027 정미년 · 붉은 양의 해</div>
         <h1>태권도장 키우기</h1>
         <p>관원 26명 모집부터 국기원 승단, 시범단 파견까지.<br />아래 버튼을 누르면 이 화면 비율 그대로 실행됩니다.</p>
         <button class="btn-play-main" id="btn-launch-game">▶ 게임 플레이</button>
@@ -415,25 +415,27 @@
       </section>
 
       <section class="panel" id="view-notice" style="display:none;">
-  <h3 class="section-title" style="margin-bottom:8px;">📢 업데이트 안내</h3>
-  <div style="display:flex;flex-direction:column;gap:8px;">
-    <div class="post-card">
-      <div class="post-title">[v17] 사범 임명·명예 졸업 수정 &amp; 2027 붉은 양의 해 예고</div>
-      <div class="post-body">• 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정
+        <h3 class="section-title" style="margin-bottom:8px;">📢 업데이트 안내</h3>
+        <div class="post-list">
+          <div class="post-card">
+            <div class="post-title">[v17] 2027년 1월 1일 점검 안내 &amp; 2027 붉은 양의 해 예고</div>
+            <div class="post-body">• 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정
 • 2027 정미년(붉은 양의 해) 스킨·칭호·이벤트 준비 중
 • 모바일(360px~480px) 상단바·탭·VS 버튼 잘림 개선</div>
-      <div class="post-foot"><span>운영진</span><span>2026-12-31</span></div>
-    </div>
+            <div class="post-foot"><span>운영진</span><span>2026-12-31</span></div>
+          </div>
 
-    <div class="post-card">
-      <div class="post-title">[안내] 서버 점검 및 세이브 백업 유의사항</div>
-      <div class="post-body">• 점검 시간 동안 랭킹 동기화 및 글쓰기가 제한됩니다.
+          <div class="post-card">
+            <div class="post-title">[안내] 서버 점검 및 세이브 백업 유의사항</div>
+            <div class="post-body">• 점검 시간: 오전 11:00 ~ 익일 오후 12:00 (KST)
+• 점검 시간 동안 랭킹 동기화 및 글쓰기가 제한됩니다.
 • 기기 변경·브라우저 초기화 전 JSON 내보내기로 백업해 주세요.
 • 초대된 인원 전용 포털입니다. 외부 유포 금지</div>
-      <div class="post-foot"><span>운영진</span><span>2026-12-31</span></div>
+            <div class="post-foot"><span>운영진</span><span>2026-12-31</span></div>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>
-</section>
 
     <!-- 게임 실행 오버레이 -->
     <div class="game-overlay" id="game-overlay">
@@ -450,10 +452,10 @@
         <div class="maint-badge">MAINTENANCE</div>
         <h2 class="maint-title" id="maint-title">🛠️ 서버 점검 중</h2>
         <p class="maint-desc" id="maint-desc">
-          랭킹 동기화 및 안정화 작업을 진행 중입니다.<br />
-          점검이 끝날 때까지 잠시만 기다려 주세요.
+          v17 업데이트(사범 임명·명예 졸업 수정) 및<br />
+          랭킹 안정화 작업을 진행 중입니다.
         </p>
-        <div class="maint-meta" id="maint-meta">점검 시간: 안내 예정</div>
+        <div class="maint-meta" id="maint-meta">점검 시간: 오전 11:00 ~ 익일 오전 02:00 (KST)</div>
         <button class="maint-btn" id="maint-close-btn" style="display:none;">미리보기 닫기</button>
       </div>
     </div>
@@ -466,9 +468,9 @@
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     // 점검 스위치: 점검 중이면 true, 끝나면 false
-    const MAINTENANCE_MODE = false;
-    const MAINTENANCE_TIME = "2026-12-31 · 안내 예정";
-    const ALLOW_PREVIEW_CLOSE = true; // 본인 화면 확인용으로만 true
+    const MAINTENANCE_MODE = true;
+    const MAINTENANCE_TIME = "오전 11:00 ~ 익일 오전 02:00 (KST)";
+    const ALLOW_PREVIEW_CLOSE = false; // 본인 화면 확인용으로만 true
 
     const maintPopup = document.getElementById("maint-popup");
     const maintMeta = document.getElementById("maint-meta");
