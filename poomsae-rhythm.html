@@ -53,6 +53,14 @@
       overflow: hidden;
     }
 
+    /* 전체화면 모드일 때 가로폭 확장 */
+    .app:fullscreen,
+    .app:-webkit-full-screen {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100dvh;
+    }
+
     /* 상단 헤더 */
     .top-bar {
       display: flex;
@@ -110,6 +118,11 @@
       font-size: 10px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-small.active-fs {
+      background: linear-gradient(180deg, #ffd43b, #c9962b);
+      border-color: #fff3bf;
     }
 
     /* 화면 전환 */
@@ -122,7 +135,7 @@
     }
     .screen.active { display: flex; }
 
-    /* 선곡(태극 1~8장) 화면 */
+    /* 선곡 화면 */
     .select-scroll {
       flex: 1;
       overflow-y: auto;
@@ -145,6 +158,27 @@
     .profile-info { font-size: 11px; line-height: 1.45; }
     .profile-info strong { color: var(--gold-bright); }
 
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cat-tab {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(242, 207, 112, 0.35);
+      background: #23150c;
+      color: #d6c3a5;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: linear-gradient(180deg, #cb4332, #a32c1e);
+      color: #fff8ea;
+      border-color: var(--gold-bright);
+    }
+
     .song-card {
       background: linear-gradient(180deg, #fffdf9, #f4e7cb);
       color: var(--ink);
@@ -165,6 +199,15 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dan-tag {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #fff;
+      font-weight: 900;
     }
     .song-sub {
       font-size: 10.5px;
@@ -361,7 +404,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app-root">
     <header class="top-bar">
       <div class="brand">
         <span class="brand-studio">TKD STUDIO</span>
@@ -370,7 +413,8 @@
       <div class="sync-pills">
         <div class="pill">🔥 <span id="pill-sp">0</span></div>
         <div class="pill">💰 <span id="pill-gold">0</span></div>
-        <button class="btn-small" id="btn-home" style="display:none;">목록</button>
+        <button class="btn-small" id="btn-fullscreen" type="button" title="전체 화면">⛶</button>
+        <button class="btn-small" id="btn-home" type="button" style="display:none;">목록</button>
       </div>
     </header>
 
@@ -380,11 +424,17 @@
         <div class="profile-card">
           <div class="profile-info">
             <strong id="dojang-link-status">🔗 태권도장 키우기 연동됨</strong><br />
-            <span id="dojang-summary">시즌 0pt · 최고 0곡 클리어</span>
+            <span id="dojang-summary">시즌 0pt · 0/12곡 클리어</span>
           </div>
-          <button class="btn-small" id="btn-refresh-save">새로고침</button>
+          <button class="btn-small" id="btn-refresh-save" type="button">새로고침</button>
         </div>
-        <div id="song-list"></div>
+
+        <div class="cat-tabs" role="tablist">
+          <button class="cat-tab active" data-cat="taegeuk" type="button">태극 1~8장 (급)</button>
+          <button class="cat-tab" data-cat="dan" type="button">고려·금강·태백·평원 (품/단)</button>
+        </div>
+
+        <div id="song-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </section>
 
@@ -403,10 +453,10 @@
         <div class="judge-float" id="judge-float">PERFECT</div>
       </div>
       <div class="pad-bar">
-        <button class="pad-btn" data-lane="0"><span>막기</span><span class="pad-key">A / ←</span></button>
-        <button class="pad-btn" data-lane="1"><span>지르기</span><span class="pad-key">S / ↓</span></button>
-        <button class="pad-btn" data-lane="2"><span>발차기</span><span class="pad-key">D / ↑</span></button>
-        <button class="pad-btn" data-lane="3"><span>특수/기합</span><span class="pad-key">F / →</span></button>
+        <button class="pad-btn" data-lane="0" type="button"><span>막기</span><span class="pad-key">A / ←</span></button>
+        <button class="pad-btn" data-lane="1" type="button"><span>지르기</span><span class="pad-key">S / ↓</span></button>
+        <button class="pad-btn" data-lane="2" type="button"><span>발차기</span><span class="pad-key">D / ↑</span></button>
+        <button class="pad-btn" data-lane="3" type="button"><span>특수/기합</span><span class="pad-key">F / →</span></button>
       </div>
     </section>
   </div>
@@ -426,8 +476,8 @@
       </div>
       <div class="reward-box" id="res-reward">보상: 기합 +0 · 골드 +0 · 시즌 +0pt</div>
       <div class="modal-actions">
-        <button class="btn-small" style="padding:10px;" id="btn-res-list">목록으로</button>
-        <button class="btn-play" style="padding:10px;" id="btn-res-retry">다시 도전</button>
+        <button class="btn-small" style="padding:10px;" id="btn-res-list" type="button">목록으로</button>
+        <button class="btn-play" style="padding:10px;" id="btn-res-retry" type="button">다시 도전</button>
       </div>
     </div>
   </div>
@@ -435,18 +485,15 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 키우기 게임과 공유하는 localStorage 키
     const DOJANG_SAVE_KEY = "taekwondo_dojang_save_v16";
     const RHYTHM_SAVE_KEY = "tkd_studio_poomsae_rhythm_v1";
 
-    // 레인: 0=막기(A), 1=지르기(S), 2=발차기(D), 3=특수/기합(F)
     const LANE_COLORS = ["#339af0", "#ffd43b", "#ff6b6b", "#51cf66"];
-    const LANE_LABELS = ["막기", "지르기", "발차기", "기합"];
 
-    // 태극 1장~8장 곡/동작 패턴 (각 장별 BPM·난이도·동작 흐름 반영)
     const POOMSAE_SONGS = [
+      // 태극 1~8장 (급)
       {
-        id: "il", num: 1, name: "태극 1장 (건 · 하늘)", bpm: 102, difficulty: "★☆☆☆☆",
+        id: "il", category: "taegeuk", name: "태극 1장 (건 · 하늘)", bpm: 102, difficulty: "★☆☆☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/il-jang",
         rewardBase: { sp: 180, gold: 450, pts: 20 },
         moves: [
@@ -458,7 +505,7 @@
         ]
       },
       {
-        id: "yi", num: 2, name: "태극 2장 (태 · 연못)", bpm: 108, difficulty: "★☆☆☆☆",
+        id: "yi", category: "taegeuk", name: "태극 2장 (태 · 연못)", bpm: 108, difficulty: "★☆☆☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/yi-jang",
         rewardBase: { sp: 240, gold: 600, pts: 25 },
         moves: [
@@ -470,7 +517,7 @@
         ]
       },
       {
-        id: "sam", num: 3, name: "태극 3장 (리 · 불)", bpm: 114, difficulty: "★★☆☆☆",
+        id: "sam", category: "taegeuk", name: "태극 3장 (리 · 불)", bpm: 114, difficulty: "★★☆☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/sam-jang",
         rewardBase: { sp: 320, gold: 800, pts: 30 },
         moves: [
@@ -482,7 +529,7 @@
         ]
       },
       {
-        id: "sa", num: 4, name: "태극 4장 (진 · 우레)", bpm: 120, difficulty: "★★☆☆☆",
+        id: "sa", category: "taegeuk", name: "태극 4장 (진 · 우레)", bpm: 120, difficulty: "★★☆☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/sa-jang",
         rewardBase: { sp: 420, gold: 1050, pts: 35 },
         moves: [
@@ -495,7 +542,7 @@
         ]
       },
       {
-        id: "o", num: 5, name: "태극 5장 (손 · 바람)", bpm: 124, difficulty: "★★★☆☆",
+        id: "o", category: "taegeuk", name: "태극 5장 (손 · 바람)", bpm: 124, difficulty: "★★★☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/o-jang",
         rewardBase: { sp: 540, gold: 1350, pts: 45 },
         moves: [
@@ -508,7 +555,7 @@
         ]
       },
       {
-        id: "yuk", num: 6, name: "태극 6장 (감 · 물)", bpm: 130, difficulty: "★★★☆☆",
+        id: "yuk", category: "taegeuk", name: "태극 6장 (감 · 물)", bpm: 130, difficulty: "★★★☆☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/yuk-jang",
         rewardBase: { sp: 680, gold: 1700, pts: 55 },
         moves: [
@@ -521,7 +568,7 @@
         ]
       },
       {
-        id: "chil", num: 7, name: "태극 7장 (간 · 산)", bpm: 136, difficulty: "★★★★☆",
+        id: "chil", category: "taegeuk", name: "태극 7장 (간 · 산)", bpm: 136, difficulty: "★★★★☆",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/chil-jang",
         rewardBase: { sp: 860, gold: 2150, pts: 65 },
         moves: [
@@ -534,7 +581,7 @@
         ]
       },
       {
-        id: "pal", num: 8, name: "태극 8장 (곤 · 땅)", bpm: 142, difficulty: "★★★★★",
+        id: "pal", category: "taegeuk", name: "태극 8장 (곤 · 땅)", bpm: 142, difficulty: "★★★★★",
         wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/pal-jang",
         rewardBase: { sp: 1100, gold: 2800, pts: 80 },
         moves: [
@@ -546,8 +593,111 @@
           [0, "몸통안막기"], [1, "두번지르기"], [0, "한손날막기"], [3, "팔굽치기·등주먹"],
           [1, "마무리 지르기·기합!"]
         ]
+      },
+
+      // 품(단) 품새: 고려 · 금강 · 태백 · 평원
+      {
+        id: "koryeo", category: "dan", badge: "1품/단", name: "고려 (선비 · 기개)", bpm: 146, difficulty: "단급 ★",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/dan/koryeo",
+        rewardBase: { sp: 1400, gold: 3400, pts: 100 },
+        moves: [
+          [0, "바탕손거들어막기"], [2, "옆차기"], [0, "아래막기"], [3, "메주먹내려치기"],
+          [0, "한손날막기"], [2, "앞차기"], [1, "몸통지르기"], [0, "몸통안막기"],
+          [2, "돌려차기"], [3, "등주먹앞치기"], [0, "얼굴막기"], [1, "두번지르기"],
+          [0, "거들어막기"], [2, "옆차기"], [3, "팔굽표적치기"], [0, "바탕손막기"],
+          [2, "뛰어앞차기"], [1, "몸통지르기"], [0, "아래막기"], [3, "고려·기합!"]
+        ]
+      },
+      {
+        id: "keumgang", category: "dan", badge: "2품/단", name: "금강 (바위 · 굳셈)", bpm: 150, difficulty: "단급 ★★",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/dan/keumgang",
+        rewardBase: { sp: 1750, gold: 4200, pts: 125 },
+        moves: [
+          [0, "금강막기"], [2, "옆차기"], [0, "금강막기"], [2, "옆차기"],
+          [3, "산틀막기"], [1, "몸통지르기"], [0, "안막기"], [2, "앞차기"],
+          [3, "등주먹치기"], [0, "거들어막기"], [2, "옆차기"], [0, "금강막기"],
+          [3, "보주먹"], [1, "두번지르기"], [0, "아래막기"], [2, "옆차기"],
+          [3, "팔굽치기"], [0, "몸통막기"], [1, "지르기"], [3, "금강·기합!"]
+        ]
+      },
+      {
+        id: "taebaek", category: "dan", badge: "3품/단", name: "태백 (신성 · 밝음)", bpm: 156, difficulty: "단급 ★★★",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/dan/taebaek",
+        rewardBase: { sp: 2150, gold: 5200, pts: 150 },
+        moves: [
+          [0, "한손날막기"], [3, "등주먹치기"], [2, "옆차기"], [0, "아래막기"],
+          [1, "몸통지르기"], [3, "메주먹치기"], [0, "거들어막기"], [2, "앞차기"],
+          [2, "돌려차기"], [0, "몸통바깥막기"], [1, "두번지르기"], [3, "팔굽치기"],
+          [0, "손날막기"], [2, "옆차기"], [0, "얼굴막기"], [3, "등주먹앞치기"],
+          [2, "뛰어차기"], [1, "지르기"], [0, "아래막기"], [3, "태백·기합!"]
+        ]
+      },
+      {
+        id: "pyeongwon", category: "dan", badge: "4품/단", name: "평원 (넓음 · 포용)", bpm: 162, difficulty: "단급 ★★★★",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/dan/pyeongwon",
+        rewardBase: { sp: 2600, gold: 6500, pts: 185 },
+        moves: [
+          [0, "거들어막기"], [2, "옆차기"], [1, "당겨턱지르기"], [0, "외산틀막기"],
+          [2, "앞차기"], [3, "등주먹치기"], [0, "손날몸통막기"], [2, "돌려차기"],
+          [1, "두번지르기"], [0, "바탕손막기"], [3, "팔굽표적치기"], [2, "옆차기"],
+          [0, "헤쳐막기"], [1, "몸통지르기"], [3, "보주먹"], [2, "뛰어앞차기"],
+          [0, "아래막기"], [1, "지르기"], [2, "옆차기"], [3, "평원·기합!"]
+        ]
       }
     ];
+
+    let currentCategory = "taegeuk";
+
+    // 전체화면 토글 (iframe 내부 폴백 포함)
+    const appRoot = document.getElementById("app-root");
+    const fsBtn = document.getElementById("btn-fullscreen");
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function syncFullscreenButton() {
+      const active = Boolean(getFullscreenElement()) || appRoot.classList.contains("pseudo-fs");
+      fsBtn.classList.toggle("active-fs", active);
+      fsBtn.textContent = active ? "🗗" : "⛶";
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (getFullscreenElement()) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          appRoot.classList.remove("pseudo-fs");
+        } else {
+          const target = appRoot;
+          if (target.requestFullscreen) {
+            await target.requestFullscreen();
+          } else if (target.webkitRequestFullscreen) {
+            await target.webkitRequestFullscreen();
+          } else {
+            // iframe 샌드박스 등으로 Fullscreen API가 막힌 경우 부모 포털에 요청하거나 폴백
+            window.parent?.postMessage({ type: "TKD_TOGGLE_FULLSCREEN" }, "*");
+            appRoot.classList.toggle("pseudo-fs");
+          }
+        }
+      } catch {
+        window.parent?.postMessage({ type: "TKD_TOGGLE_FULLSCREEN" }, "*");
+        appRoot.classList.toggle("pseudo-fs");
+        showToast("브라우저 제한으로 확장 화면 모드로 전환했습니다.");
+      }
+      syncFullscreenButton();
+      setTimeout(() => { if (playing) resizeCanvas(); }, 120);
+    }
+
+    fsBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      syncFullscreenButton();
+      if (playing) resizeCanvas();
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      syncFullscreenButton();
+      if (playing) resizeCanvas();
+    });
 
     // Web Audio 효과음
     const AudioSys = (() => {
@@ -602,7 +752,6 @@
       return String(Math.floor(n));
     }
 
-    // 세이브 읽기/쓰기
     function loadDojangSave() {
       try {
         const raw = localStorage.getItem(DOJANG_SAVE_KEY);
@@ -623,10 +772,7 @@
 
     function applyRewardToDojang(spGain, goldGain, ptsGain) {
       let ds = loadDojangSave();
-      if (!ds) {
-        // 키우기 세이브가 아직 없으면 최소 구조로 생성해 두기(나중에 키우기 접속 시 바로 연동)
-        ds = { sp: 0, gold: 0, seasonPoints: 0 };
-      }
+      if (!ds) ds = { sp: 0, gold: 0, seasonPoints: 0 };
       ds.sp = Number(ds.sp || 0) + spGain;
       ds.gold = Number(ds.gold || 0) + goldGain;
       ds.seasonPoints = Number(ds.seasonPoints || 0) + ptsGain;
@@ -640,19 +786,21 @@
       document.getElementById("pill-sp").textContent = fmt(ds.sp);
       document.getElementById("pill-gold").textContent = fmt(ds.gold);
       const cleared = Object.keys(rs.records || {}).length;
-      document.getElementById("dojang-summary").textContent = `시즌 ${fmt(ds.seasonPoints || 0)}pt · ${cleared}/8장 클리어`;
+      document.getElementById("dojang-summary").textContent = `시즌 ${fmt(ds.seasonPoints || 0)}pt · ${cleared}/${POOMSAE_SONGS.length}곡 클리어`;
     }
 
     function renderSongList() {
       const rs = loadRhythmSave();
       const box = document.getElementById("song-list");
-      box.innerHTML = POOMSAE_SONGS.map(song => {
+      const filtered = POOMSAE_SONGS.filter(s => s.category === currentCategory);
+      box.innerHTML = filtered.map(song => {
         const rec = rs.records?.[song.id];
         return `
           <div class="song-card ${rec ? "cleared" : ""}">
             <div class="song-meta">
               <div class="song-title">
                 ${rec ? `<span class="rank-badge">${rec.rank}</span>` : ""}
+                ${song.badge ? `<span class="dan-tag">${song.badge}</span>` : ""}
                 ${song.name}
               </div>
               <div class="song-sub">
@@ -660,7 +808,7 @@
                 ${rec ? ` · 최고 ${fmt(rec.score)}점` : ""}
               </div>
             </div>
-            <button class="btn-play" data-play="${song.id}">도전</button>
+            <button class="btn-play" data-play="${song.id}" type="button">도전</button>
           </div>
         `;
       }).join("");
@@ -669,7 +817,14 @@
       });
     }
 
-    // 게임 엔진 변수
+    document.querySelectorAll(".cat-tab").forEach(tab => {
+      tab.onclick = () => {
+        currentCategory = tab.dataset.cat;
+        document.querySelectorAll(".cat-tab").forEach(t => t.classList.toggle("active", t === tab));
+        renderSongList();
+      };
+    });
+
     const canvas = document.getElementById("rhythm-canvas");
     const ctx = canvas.getContext("2d");
     let currentSong = null;
@@ -681,7 +836,7 @@
     let score = 0, combo = 0, maxCombo = 0;
     let stats = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
     let hitFlash = [0, 0, 0, 0];
-    const NOTE_TRAVEL_MS = 1850; // 노트가 위에서 판정선까지 내려오는 시간
+    const NOTE_TRAVEL_MS = 1850;
 
     function resizeCanvas() {
       const wrap = canvas.parentElement;
@@ -745,7 +900,6 @@
       const now = performance.now() - startTime;
       hitFlash[lane] = 1;
 
-      // 해당 레인에서 가장 가까운 미판정 노트 찾기
       let target = null, bestDiff = Infinity;
       for (const n of notes) {
         if (n.judged || n.lane !== lane) continue;
@@ -823,7 +977,6 @@
       const laneW = w / 4;
       const judgeY = h - 46;
 
-      // 메트로놈 박자음
       const beatMs = 60000 / currentSong.bpm;
       const beatIdx = Math.floor(now / beatMs);
       if (beatIdx > lastBeatIdx && beatIdx >= 0) {
@@ -831,11 +984,9 @@
         AudioSys.beat(beatIdx % 4 === 0);
       }
 
-      // 배경 클리어
       ctx.fillStyle = "#18110b";
       ctx.fillRect(0, 0, w, h);
 
-      // 레인 구분선 & 히트 플래시
       for (let i = 0; i < 4; i++) {
         if (hitFlash[i] > 0) {
           ctx.fillStyle = `rgba(242, 207, 112, ${hitFlash[i] * 0.25})`;
@@ -849,7 +1000,6 @@
         ctx.stroke();
       }
 
-      // 판정선
       ctx.fillStyle = "rgba(201, 150, 43, 0.35)";
       ctx.fillRect(0, judgeY - 8, w, 16);
       ctx.strokeStyle = "#f2cf70";
@@ -859,7 +1009,6 @@
       ctx.lineTo(w, judgeY);
       ctx.stroke();
 
-      // 노트 그리기 및 MISS 판정
       let allJudged = true;
       for (const n of notes) {
         if (n.judged) continue;
@@ -903,7 +1052,6 @@
       rafId = requestAnimationFrame(loop);
     }
 
-    // 입력 이벤트 (터치/마우스 & 키보드)
     document.querySelectorAll(".pad-btn").forEach(btn => {
       const lane = Number(btn.dataset.lane);
       const trigger = (e) => {
@@ -933,7 +1081,6 @@
       judgeLane(lane);
     });
 
-    // 버튼 연결
     document.getElementById("btn-home").onclick = () => {
       playing = false;
       if (rafId) cancelAnimationFrame(rafId);
