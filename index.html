@@ -1,77 +1,4 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TKD 스튜디오 포털</title>
-  <style>
-    :root {
-      --bg-outer: #0d0906;
-      --bg-dark: #18100a;
-      --bg-panel: #24170f;
-      --bg-card: #2c1d13;
-      --hanji: #f7efe0;
-      --gold: #f2cf70;
-      --gold-deep: #c9962b;
-      --cinnabar: #c93828;
-      --cinnabar-deep: #962216;
-      --indigo: #244b7a;
-      --text: #fff6e3;
-      --muted: #cbb89d;
-      --border: rgba(242, 207, 112, 0.32);
-    }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg-outer);
-      color: var(--text);
-      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    }
-
-    /* 9:16 세로 기준 런처 셸 */
-    .portal-shell {
-      position: relative;
-      width: 100%;
-      max-width: 450px;
-      aspect-ratio: 9 / 16;
-      max-height: 100dvh;
-      height: 100dvh;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 50% 0%, #3a2314 0%, #19100a 68%);
-      box-shadow: 0 0 42px rgba(0, 0, 0, 0.8);
-      overflow: hidden;
-    }
-
-    .portal-shell.pseudo-fs,
-    .portal-shell:fullscreen,
-    .portal-shell:-webkit-full-screen {
-      max-width: 100vw;
-      width: 100vw;
-      height: 100dvh;
-      aspect-ratio: auto;
-    }
-
-    /* 넥슨·넷마블 스타일 GNB (CI 반영) */
-    .gnb {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: calc(7px + env(safe-area-inset-top)) 10px 7px;
-      background: linear-gradient(180deg, #fffdf9 0%, #f1e6d2 100%);
-      color: #1c130c;
       border-bottom: 2.5px solid var(--gold-deep);
       z-index: 30;
     }
@@ -695,6 +622,7 @@
               <div class="hero-dots">
                 <button class="hero-dot active" data-go="0" type="button"></button>
                 <button class="hero-dot" data-go="1" type="button"></button>
+                <button class="hero-dot" data-go="2" type="button"></button>
               </div>
             </div>
             <h1>태권도장 키우기</h1>
@@ -711,6 +639,7 @@
               <div class="hero-dots">
                 <button class="hero-dot" data-go="0" type="button"></button>
                 <button class="hero-dot active" data-go="1" type="button"></button>
+                <button class="hero-dot" data-go="2" type="button"></button>
               </div>
             </div>
             <h1>품새 리듬 마스터</h1>
@@ -720,13 +649,31 @@
               <button class="btn-hero-sub" data-focus-game="rhythm" type="button">커뮤니티</button>
             </div>
           </section>
+
+          <section class="hero-slide" data-slide="2">
+            <div class="hero-top-row">
+              <span class="hero-badge">NEW · 1:1 겨루기 v6</span>
+              <div class="hero-dots">
+                <button class="hero-dot" data-go="0" type="button"></button>
+                <button class="hero-dot" data-go="1" type="button"></button>
+                <button class="hero-dot active" data-go="2" type="button"></button>
+              </div>
+            </div>
+            <h1>1:1 겨루기</h1>
+            <p>AI 연습 대전 및 6자리 방 코드 1:1 대결.<br />연승 보너스와 장비·특기 교체가 연동됩니다.</p>
+            <div class="hero-cta-row">
+              <button class="btn-play-main" data-launch="./battle-v6.html" data-title="⚔️ 1:1 겨루기" type="button">▶ PLAY NOW</button>
+              <button class="btn-hero-sub" data-focus-game="battle" type="button">커뮤니티</button>
+            </div>
+          </section>
         </div>
 
         <!-- 카테고리 필터 -->
         <div class="filter-row">
-          <button class="filter-chip active" data-filter="all" type="button">전체 (2)</button>
+          <button class="filter-chip active" data-filter="all" type="button">전체 (3)</button>
           <button class="filter-chip" data-filter="idle" type="button">키우기</button>
           <button class="filter-chip" data-filter="rhythm" type="button">리듬·품(단)</button>
+          <button class="filter-chip" data-filter="battle" type="button">1:1 겨루기</button>
         </div>
 
         <!-- 게임 카드 그리드 -->
@@ -758,6 +705,21 @@
             <div>
               <div class="game-stat" id="card-rhythm-stat">0/12곡 클리어</div>
               <button class="btn-card-play" data-launch="./poomsae-rhythm.html" data-title="🎵 품새 리듬 마스터" type="button">게임 시작</button>
+            </div>
+          </article>
+
+          <article class="game-card" data-cat="battle">
+            <div>
+              <div class="game-thumb dojang">
+                <span>⚔️</span>
+                <span class="tag-pill">v6</span>
+              </div>
+              <div class="game-title" style="margin-top:6px;">1:1 겨루기</div>
+              <div class="game-desc">AI 대전 · 방 코드 1:1 대결</div>
+            </div>
+            <div>
+              <div class="game-stat" id="card-battle-stat">0승 0패</div>
+              <button class="btn-card-play" data-launch="./battle-v6.html" data-title="⚔️ 1:1 겨루기" type="button">게임 시작</button>
             </div>
           </article>
         </div>
@@ -926,6 +888,49 @@
             </div>
           </section>
         </div>
+
+        <div id="game-tab-battle" style="display:none;">
+          <nav class="portal-tabs two-col" id="battle-subtabs">
+            <button class="portal-tab active" data-bview="community" type="button">💬 겨루기 커뮤니티</button>
+            <button class="portal-tab" data-bview="notice" type="button">📢 겨루기 공지</button>
+          </nav>
+
+          <section class="panel" id="bview-community">
+            <div class="section-title">
+              <span>1:1 겨루기 커뮤니티</span>
+              <button class="btn-sm secondary" id="btn-refresh-bposts" type="button">새로고침</button>
+            </div>
+            <form class="write-box" id="bpost-form">
+              <div class="write-row">
+                <select id="bpost-category">
+                  <option value="자유">자유</option>
+                  <option value="공략">공략</option>
+                  <option value="도전장">도전장</option>
+                </select>
+                <input id="bpost-title" style="flex:1;min-width:0;" maxlength="40" placeholder="제목" required />
+              </div>
+              <textarea id="bpost-body" maxlength="300" placeholder="내용을 입력하세요 (최대 300자)" required></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn-sm">글 등록</button>
+              </div>
+            </form>
+            <div class="post-list" id="bpost-list">
+              <div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">게시글을 불러오는 중...</div>
+            </div>
+          </section>
+
+          <section class="panel" id="bview-notice" style="display:none;">
+            <h3 class="section-title">📢 1:1 겨루기 공지</h3>
+            <div class="post-list">
+              <div class="post-card">
+                <div class="post-title">[v6] 1:1 겨루기 오픈</div>
+                <div class="post-body">• AI 연습 대전 및 6자리 방 코드 1:1 대전 지원
+• 연승 보너스 및 장비·특기 교체 적용</div>
+                <div class="post-foot"><span>TKD STUDIO</span><span>2027-01-01</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
       <!-- 2. 내 기록 탭 -->
@@ -1028,11 +1033,17 @@
     }
     syncNickUI();
 
+    function pushNickToFrame() {
+      if (frame && frame.contentWindow) {
+        try { frame.contentWindow.postMessage({ type: "TKD_SYNC_NICK", nick: getNick() }, "*"); } catch {}
+      }
+    }
     document.getElementById("btn-set-nick").onclick = () => {
       const next = prompt("닉네임을 입력하세요 (최대 16자):", getNick());
       if (next && next.trim()) {
         localStorage.setItem(NICK_KEY, next.trim().slice(0, 16));
         syncNickUI();
+        pushNickToFrame();
       }
     };
 
@@ -1101,7 +1112,16 @@
     function focusGameHub(game) {
       document.getElementById("game-tab-dojang").style.display = game === "dojang" ? "block" : "none";
       document.getElementById("game-tab-rhythm").style.display = game === "rhythm" ? "block" : "none";
-      if (game === "rhythm") loadRhythmPosts();
+      document.getElementById("game-tab-battle").style.display = game === "battle" ? "block" : "none";
+      if (game === "rhythm") {
+        loadRhythmPosts();
+        document.getElementById("game-tab-rhythm")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (game === "battle") {
+        loadBattlePosts();
+        document.getElementById("game-tab-battle")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        document.getElementById("game-tab-dojang")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
     document.querySelectorAll("[data-focus-game]").forEach(b => {
       b.onclick = () => focusGameHub(b.dataset.focusGame);
@@ -1114,14 +1134,25 @@
     function launchGame(src, title) {
       if (MAINTENANCE_MODE && maintPopup.classList.contains("open")) return;
       overlayTitle.textContent = title;
-      if (frame.getAttribute("data-src") !== src) {
-        frame.src = src;
-        frame.setAttribute("data-src", src);
+      const sep = src.includes("?") ? "&" : "?";
+      const finalSrc = src + sep + "nick=" + encodeURIComponent(getNick());
+      if (frame.getAttribute("data-src") !== finalSrc) {
+        frame.src = finalSrc;
+        frame.setAttribute("data-src", finalSrc);
+        frame.onload = pushNickToFrame;
+      } else {
+        pushNickToFrame();
       }
       overlay.classList.add("open");
     }
     document.querySelectorAll("[data-launch]").forEach(btn => {
-      btn.onclick = () => launchGame(btn.dataset.launch, btn.dataset.title);
+      btn.onclick = () => {
+        const href = btn.dataset.launch || "";
+        if (href.includes("battle-v6")) focusGameHub("battle");
+        else if (href.includes("poomsae-rhythm")) focusGameHub("rhythm");
+        else focusGameHub("dojang");
+        launchGame(href, btn.dataset.title);
+      };
     });
     document.getElementById("btn-close-game").onclick = () => {
       overlay.classList.remove("open");
@@ -1148,6 +1179,15 @@
         if (rview === "community") loadRhythmPosts();
       };
     });
+    document.querySelectorAll("#battle-subtabs .portal-tab").forEach(btn => {
+      btn.onclick = () => {
+        const bview = btn.dataset.bview;
+        document.querySelectorAll("#battle-subtabs .portal-tab").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("bview-community").style.display = bview === "community" ? "block" : "none";
+        document.getElementById("bview-notice").style.display = bview === "notice" ? "block" : "none";
+        if (bview === "community") loadBattlePosts();
+      };
+    });
     document.querySelectorAll("[data-jump]").forEach(btn => {
       btn.onclick = () => document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -1163,6 +1203,8 @@
       const pts = Number(ds.seasonPoints || 0);
       document.getElementById("card-dojang-stat").textContent = `시즌 ${pts.toLocaleString()}pt`;
       document.getElementById("card-rhythm-stat").textContent = `${entries.length}/12곡 클리어`;
+      const bStat = readJson("tkd_battle_mvp_stat_v1", { wins: 0, losses: 0 });
+      document.getElementById("card-battle-stat").textContent = `${bStat.wins || 0}승 ${bStat.losses || 0}패`;
       document.getElementById("rec-sp").textContent = Number(ds.sp || 0).toLocaleString();
       document.getElementById("rec-gold").textContent = Number(ds.gold || 0).toLocaleString();
       document.getElementById("rec-pts").textContent = pts.toLocaleString();
@@ -1233,6 +1275,7 @@
     }
     const loadPosts = renderPostCollection("community_posts", "post-list");
     const loadRhythmPosts = renderPostCollection("rhythm_community_posts", "rpost-list");
+    const loadBattlePosts = renderPostCollection("battle_community_posts", "bpost-list");
 
     document.getElementById("post-form").onsubmit = async (e) => {
       e.preventDefault();
@@ -1261,6 +1304,21 @@
         document.getElementById("rpost-title").value = "";
         document.getElementById("rpost-body").value = "";
         loadRhythmPosts();
+      } catch (err) { alert("글 등록 실패: " + err.message); }
+    };
+
+    document.getElementById("bpost-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (MAINTENANCE_MODE && maintPopup.classList.contains("open")) return;
+      const category = document.getElementById("bpost-category").value;
+      const title = document.getElementById("bpost-title").value.trim();
+      const body = document.getElementById("bpost-body").value.trim();
+      if (!title || !body) return;
+      try {
+        await addDoc(collection(db, "battle_community_posts"), { category, title, body, author: getNick(), createdAt: serverTimestamp() });
+        document.getElementById("bpost-title").value = "";
+        document.getElementById("bpost-body").value = "";
+        loadBattlePosts();
       } catch (err) { alert("글 등록 실패: " + err.message); }
     };
 
@@ -1298,6 +1356,7 @@
 
     document.getElementById("btn-refresh-posts").onclick = loadPosts;
     document.getElementById("btn-refresh-rposts").onclick = loadRhythmPosts;
+    document.getElementById("btn-refresh-bposts").onclick = loadBattlePosts;
     document.getElementById("btn-refresh-rank").onclick = loadRankings;
     loadPosts();
   </script>
