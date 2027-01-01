@@ -6,20 +6,25 @@
   <title>TKD 스튜디오 포털</title>
   <style>
     :root {
-      --bg-outer: #140f0a;
-      --bg-dark: #24160c;
-      --bg-panel: #2b1d12;
+      --bg-outer: #0d0906;
+      --bg-dark: #18100a;
+      --bg-panel: #24170f;
+      --bg-card: #2c1d13;
       --hanji: #f7efe0;
       --gold: #f2cf70;
       --gold-deep: #c9962b;
-      --cinnabar: #b63426;
+      --cinnabar: #c93828;
+      --cinnabar-deep: #962216;
       --indigo: #244b7a;
       --text: #fff6e3;
       --muted: #cbb89d;
-      --border: rgba(242, 207, 112, 0.3);
+      --border: rgba(242, 207, 112, 0.32);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
@@ -32,82 +37,157 @@
       font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     }
 
+    /* 9:16 세로 기준 런처 셸 */
     .portal-shell {
       position: relative;
       width: 100%;
-      max-width: 480px;
-      height: 100svh;
+      max-width: 450px;
+      aspect-ratio: 9 / 16;
+      max-height: 100dvh;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at top, #352113 0%, #1d120a 70%);
-      box-shadow: 0 0 32px rgba(0, 0, 0, 0.65);
+      background: radial-gradient(circle at 50% 0%, #3a2314 0%, #19100a 68%);
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.8);
       overflow: hidden;
     }
 
-    /* 상단 네비 */
-    .navbar {
+    .portal-shell.pseudo-fs,
+    .portal-shell:fullscreen,
+    .portal-shell:-webkit-full-screen {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100dvh;
+      aspect-ratio: auto;
+    }
+
+    /* 넥슨·넷마블 스타일 GNB (CI 반영) */
+    .gnb {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-      background: linear-gradient(180deg, #3c2414, #26160c);
-      border-bottom: 2px solid var(--gold-deep);
-      z-index: 10;
       gap: 6px;
+      padding: calc(7px + env(safe-area-inset-top)) 10px 7px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f1e6d2 100%);
+      color: #1c130c;
+      border-bottom: 2.5px solid var(--gold-deep);
+      z-index: 30;
     }
-    .brand {
+
+    .ci-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .ci-logo-box {
+      height: 30px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1.5px solid #24170f;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .ci-logo-box img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .ci-fallback {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #140f0a;
+      white-space: nowrap;
+    }
+    .ci-logo-box.is-fallback .ci-fallback { display: flex; }
+    .ci-badge-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.1;
+      line-height: 1.05;
+      min-width: 0;
     }
-    .brand-sub {
-      font-size: 9px;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: 0.8px;
-    }
-    .brand-main {
-      font-size: 14px;
+    .ci-kicker {
+      font-size: 8.5px;
       font-weight: 900;
-      color: #fff8e6;
+      color: var(--cinnabar);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .ci-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: #140f0a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gnb-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
     .nick-pill {
-      background: rgba(242, 207, 112, 0.14);
-      border: 1px solid var(--border);
+      background: #24170f;
+      color: var(--gold);
+      border: 1px solid var(--gold-deep);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text);
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
-
-    /* 메인 게임 선택 탭 (키우기 vs 품새 리듬) */
-    .game-switcher {
-      flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 8px 10px 0;
-    }
-    .game-switch-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #1d120a;
-      color: var(--muted);
-      font-size: 11.5px;
+    .icon-btn {
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1.5px solid #24170f;
+      background: #fff;
+      color: #140f0a;
+      font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .game-switch-btn.active {
-      background: linear-gradient(180deg, #ffd43b, #c9962b);
-      color: #24160b;
-      border-color: #fff3bf;
+    .icon-btn.active {
+      background: var(--gold);
+    }
+
+    /* 상단 런처 메뉴바 (전체 게임 / 내 기록 / 백업) */
+    .launcher-nav {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #1b110b;
+      border-bottom: 1px solid var(--border);
+    }
+    .lnav-btn {
+      padding: 7px 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+    }
+    .lnav-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--cinnabar);
+      background: rgba(201, 56, 40, 0.14);
     }
 
     /* 내부 스크롤 영역 */
@@ -115,84 +195,204 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 10px calc(18px + env(safe-area-inset-bottom));
+      padding: 9px 9px calc(16px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
-    /* 히어로 배너 */
-    .hero {
+    /* 넥슨·넷마블 스타일 히어로 배너 슬라이더 */
+    .hero-wrap {
+      position: relative;
       border-radius: 14px;
-      padding: 18px 14px;
-      background:
-        linear-gradient(135deg, rgba(182, 52, 38, 0.88), rgba(36, 75, 122, 0.9)),
-        radial-gradient(circle at 80% 20%, rgba(242, 207, 112, 0.35), transparent 55%);
+      overflow: hidden;
       border: 2px solid var(--gold-deep);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
-      text-align: center;
-      margin-bottom: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
-    .hero.rhythm-hero {
+    .hero-slide {
+      display: none;
+      padding: 15px 13px 13px;
       background:
-        linear-gradient(135deg, rgba(36, 75, 122, 0.92), rgba(76, 38, 22, 0.92)),
-        radial-gradient(circle at 20% 20%, rgba(242, 207, 112, 0.3), transparent 55%);
+        linear-gradient(145deg, rgba(168, 41, 28, 0.92), rgba(26, 49, 82, 0.94)),
+        radial-gradient(circle at 85% 15%, rgba(242, 207, 112, 0.35), transparent 55%);
+    }
+    .hero-slide.rhythm {
+      background:
+        linear-gradient(145deg, rgba(28, 63, 108, 0.94), rgba(66, 32, 18, 0.94)),
+        radial-gradient(circle at 18% 15%, rgba(242, 207, 112, 0.3), transparent 55%);
+    }
+    .hero-slide.active { display: block; }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
     }
     .hero-badge {
       display: inline-block;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.42);
       border: 1px solid var(--gold);
       color: var(--gold);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
+      font-size: 9.5px;
       font-weight: 900;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
-    .hero p {
-      margin: 0 0 12px;
-      font-size: 11.5px;
-      color: #f4e6cf;
+    .hero-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .hero-dot {
+      width: 18px;
+      height: 5px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      padding: 0;
+    }
+    .hero-dot.active { background: var(--gold); }
+    .hero-slide h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    .hero-slide p {
+      margin: 0 0 10px;
+      font-size: 11px;
+      color: #f6ead4;
       line-height: 1.4;
+    }
+    .hero-cta-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
     }
     .btn-play-main {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      width: 100%;
-      padding: 12px 18px;
+      padding: 10px 14px;
       border: 2px solid #fff3bf;
-      border-radius: 12px;
+      border-radius: 10px;
       background: linear-gradient(180deg, #ffd43b, #c9962b);
       color: #24160b;
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 900;
-      box-shadow: 0 4px 0 #7b570d;
+      box-shadow: 0 3px 0 #7b570d;
       cursor: pointer;
     }
-    .btn-play-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #7b570d; }
+    .btn-play-main:active { transform: translateY(2px); }
+    .btn-hero-sub {
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: rgba(18, 12, 8, 0.72);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-    /* 포털 서브탭 */
+    /* 카테고리 필터 칩 */
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .filter-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--cinnabar);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    /* 런처 게임 카드 그리드 (세로 9:16 최적화) */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .game-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+    .game-thumb {
+      height: 54px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .game-thumb.dojang { background: linear-gradient(135deg, #9f2a1d, #3b1c12); }
+    .game-thumb.rhythm { background: linear-gradient(135deg, #244b7a, #162436); }
+    .tag-pill {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--gold);
+      border: 1px solid rgba(242, 207, 112, 0.5);
+    }
+    .game-title { font-size: 12.5px; font-weight: 900; color: #fff; }
+    .game-desc { font-size: 10px; color: var(--muted); line-height: 1.3; }
+    .game-stat { font-size: 9.5px; color: var(--gold); font-weight: 800; }
+    .btn-card-play {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(180deg, var(--cinnabar), var(--cinnabar-deep));
+      color: #fff8ea;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 서브탭 */
     .portal-tabs {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
-      margin-bottom: 10px;
     }
-    .portal-tabs.two-col {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .portal-tabs.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .portal-tab {
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--bg-panel);
       color: var(--muted);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -205,25 +405,23 @@
       border-color: var(--gold);
     }
 
-    /* 패널 */
     .panel {
       background: var(--bg-panel);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 11px;
+      padding: 10px;
     }
     .section-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin: 0 0 10px;
-      font-size: 13.5px;
+      margin: 0 0 8px;
+      font-size: 12.5px;
       font-weight: 900;
       color: var(--gold);
     }
 
-    /* 작성 폼 */
     .write-box {
       display: flex;
       flex-direction: column;
@@ -231,8 +429,8 @@
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px;
-      margin-bottom: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
     }
     .write-row { display: flex; gap: 5px; }
     select, input, textarea {
@@ -241,17 +439,17 @@
       color: var(--text);
       border: 1.5px solid rgba(242, 207, 112, 0.35);
       border-radius: 8px;
-      padding: 7px 8px;
-      font-size: 11.5px;
+      padding: 6px 8px;
+      font-size: 11px;
     }
-    textarea { resize: vertical; min-height: 58px; width: 100%; }
+    textarea { resize: vertical; min-height: 52px; width: 100%; }
     .btn-sm {
-      padding: 6px 10px;
+      padding: 5px 9px;
       border: none;
       border-radius: 7px;
       background: var(--gold-deep);
       color: #1f140c;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
@@ -262,23 +460,16 @@
     .btn-sm.secondary { background: var(--indigo); color: #fff; }
     .btn-sm.danger { background: var(--cinnabar); color: #fff; }
 
-    /* 게시글 / 랭킹 */
-    .post-list { display: flex; flex-direction: column; gap: 8px; }
+    .post-list { display: flex; flex-direction: column; gap: 7px; }
     .post-card {
-      background: #23170e;
-      border: 1px solid rgba(242, 207, 112, 0.22);
-      border-radius: 10px;
-      padding: 10px;
+      background: #1d120b;
+      border: 1px solid rgba(242, 207, 112, 0.2);
+      border-radius: 9px;
+      padding: 9px;
     }
-    .post-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
+    .post-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
     .cat-badge {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 900;
       padding: 2px 6px;
       border-radius: 999px;
@@ -287,113 +478,101 @@
     }
     .cat-badge.tip { background: #2f9e44; }
     .cat-badge.rival { background: var(--cinnabar); }
-    .post-title { font-size: 12.5px; font-weight: 900; color: #fff; margin: 2px 0; }
-    .post-body { font-size: 11.5px; color: #e8dcc8; line-height: 1.45; white-space: pre-wrap; margin: 4px 0 8px; }
-    .post-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--muted);
-    }
+    .post-title { font-size: 12px; font-weight: 900; color: #fff; margin: 2px 0; }
+    .post-body { font-size: 11px; color: #e8dcc8; line-height: 1.42; white-space: pre-wrap; margin: 3px 0 6px; }
+    .post-foot { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; color: var(--muted); }
 
     .rank-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      background: #23170e;
-      border-radius: 9px;
-      margin-bottom: 6px;
+      padding: 7px 9px;
+      background: #1d120b;
+      border-radius: 8px;
+      margin-bottom: 5px;
       border: 1px solid rgba(242, 207, 112, 0.2);
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
-    /* 포털 내 가이드북 스타일 */
+    /* 가이드북 */
     .guide-book {
       background: var(--hanji);
       color: #241911;
       border: 2px solid var(--gold-deep);
-      border-radius: 11px;
+      border-radius: 10px;
       overflow: hidden;
     }
     .guide-toc {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      padding: 8px;
+      padding: 7px;
       background: #efe2c8;
       border-bottom: 1.5px solid #cbb186;
     }
     .guide-toc button {
       font-family: inherit;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #3a2414;
       background: #fffdf8;
       border: 1px solid #b99b6b;
       border-radius: 999px;
-      padding: 3px 8px;
+      padding: 3px 7px;
       cursor: pointer;
     }
-    .guide-sections {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .guide-sections { padding: 7px; display: flex; flex-direction: column; gap: 7px; }
     .guide-sec {
       background: #fffdf8;
       border: 1px solid #cbb186;
-      border-radius: 9px;
-      padding: 9px 10px;
+      border-radius: 8px;
+      padding: 8px 9px;
     }
     .guide-sec h4 {
-      margin: 0 0 6px;
-      font-size: 12.5px;
+      margin: 0 0 5px;
+      font-size: 12px;
       font-weight: 900;
       color: var(--cinnabar);
       border-bottom: 1px solid #ead8b7;
-      padding-bottom: 4px;
+      padding-bottom: 3px;
     }
-    .guide-sec ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-    .guide-sec li + li { margin-top: 3px; }
+    .guide-sec ul { margin: 0; padding-left: 15px; font-size: 10.5px; line-height: 1.48; }
     .guide-shot {
-      margin: 6px 0;
+      margin: 5px 0;
       border: 1.5px dashed #b49664;
-      border-radius: 8px;
+      border-radius: 7px;
       background: #fbf4e6;
       overflow: hidden;
       text-align: center;
     }
-    .guide-shot img {
-      display: block;
-      width: 100%;
-      max-height: 190px;
-      object-fit: cover;
-    }
-    .guide-shot span {
-      display: block;
-      font-size: 9.5px;
-      color: #6c533c;
-      padding: 4px 6px;
-      border-top: 1px solid #e6d5b5;
-    }
+    .guide-shot img { display: block; width: 100%; max-height: 150px; object-fit: cover; }
+    .guide-shot span { display: block; font-size: 9px; color: #6c533c; padding: 3px 6px; border-top: 1px solid #e6d5b5; }
     .guide-warn {
-      margin-top: 6px;
+      margin-top: 5px;
       background: #fdeae7;
       border: 1px solid var(--cinnabar);
       color: #8c2319;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      border-radius: 7px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 5px 7px;
     }
+
+    /* 내 기록 & 백업 뷰 */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .stat-box {
+      background: #1d120b;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .stat-label { font-size: 9.5px; color: var(--muted); }
+    .stat-val { font-size: 14px; font-weight: 900; color: var(--gold); margin-top: 2px; }
 
     /* 게임 런처 오버레이 */
     .game-overlay {
@@ -416,14 +595,9 @@
       font-weight: 800;
       color: var(--gold);
     }
-    .game-frame {
-      flex: 1;
-      width: 100%;
-      border: none;
-      background: #24160c;
-    }
+    .game-frame { flex: 1; width: 100%; border: none; background: #24160c; }
 
-    /* 서버 점검 중 팝업 */
+    /* 서버 점검 팝업 */
     .maint-backdrop {
       position: absolute;
       inset: 0;
@@ -444,7 +618,6 @@
       border-radius: 16px;
       padding: 18px 16px;
       text-align: center;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
     }
     .maint-badge {
       display: inline-block;
@@ -452,7 +625,6 @@
       color: #fff8ea;
       font-size: 10px;
       font-weight: 900;
-      letter-spacing: 0.8px;
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
@@ -482,249 +654,330 @@
   </style>
 </head>
 <body>
-  <div class="portal-shell">
-    <header class="navbar">
-      <div class="brand">
-        <span class="brand-sub">TKD STUDIO</span>
-        <span class="brand-main">🥋 태권도장 온라인 포털</span>
+  <div class="portal-shell" id="portal-shell">
+    <!-- 넥슨·넷마블 스타일 GNB + CI -->
+    <header class="gnb">
+      <a class="ci-brand" href="#top" onclick="event.preventDefault();switchLauncherNav('games');">
+        <div class="ci-logo-box" id="ci-logo-box">
+          <img
+            src="./images/tkd-ci.png"
+            alt="TKD STUDIO CI"
+            onerror="this.style.display='none';document.getElementById('ci-logo-box').classList.add('is-fallback');"
+          />
+          <span class="ci-fallback">🥋 TKD</span>
+        </div>
+        <div class="ci-badge-text">
+          <span class="ci-kicker">NO.1 태권도 게임</span>
+          <span class="ci-name">TKD STUDIO</span>
+        </div>
+      </a>
+      <div class="gnb-actions">
+        <button class="nick-pill" id="btn-set-nick" type="button">관원: <span id="nav-nick">관원</span></button>
+        <button class="icon-btn" id="btn-portal-fs" type="button" title="전체 화면">⛶</button>
       </div>
-      <button class="nick-pill" id="btn-set-nick">닉네임: <span id="nav-nick">관원</span></button>
     </header>
 
-    <!-- 게임 선택 메인 탭 -->
-    <div class="game-switcher" role="tablist">
-      <button class="game-switch-btn active" data-game="dojang">🥋 태권도장 키우기</button>
-      <button class="game-switch-btn" data-game="rhythm">🎵 품새 리듬 마스터[BETA]</button>
-    </div>
+    <!-- 런처 상단 3메뉴 -->
+    <nav class="launcher-nav" role="tablist">
+      <button class="lnav-btn active" data-lnav="games" type="button">전체 게임</button>
+      <button class="lnav-btn" data-lnav="records" type="button">내 기록</button>
+      <button class="lnav-btn" data-lnav="backup" type="button">백업/연동</button>
+    </nav>
 
     <div class="portal-scroll">
-      <!-- ==================== 키우기 탭 영역 ==================== -->
-      <div id="game-tab-dojang">
-        <section class="hero">
-          <div class="hero-badge">SEASON 2027 · 탭 한 번의 기합, 대한민국 No.1 도장으로!</div>
-          <h1>태권도장 키우기</h1>
-          <p>관원 26명 모집부터 국기원 승단, 시범단 파견까지.<br />아래 버튼을 누르면 이 화면 비율 그대로 실행됩니다.</p>
-          <button class="btn-play-main" id="btn-launch-dojang">▶ 키우기 게임 플레이</button>
-        </section>
-
-        <nav class="portal-tabs" id="dojang-subtabs">
-          <button class="portal-tab active" data-view="community">💬 커뮤니티</button>
-          <button class="portal-tab" data-view="ranking">🏆 랭킹</button>
-          <button class="portal-tab" data-view="notice">📢 공지</button>
-          <button class="portal-tab" data-view="guide">📖 가이드</button>
-        </nav>
-
-        <section class="panel" id="view-community">
-          <div class="section-title">
-            <span>자유 · 공략 · 도전장</span>
-            <button class="btn-sm secondary" id="btn-refresh-posts">새로고침</button>
-          </div>
-
-          <form class="write-box" id="post-form">
-            <div class="write-row">
-              <select id="post-category">
-                <option value="자유">자유</option>
-                <option value="공략">공략</option>
-                <option value="도전장">도전장</option>
-              </select>
-              <input id="post-title" style="flex:1;min-width:0;" maxlength="40" placeholder="제목" required />
+      <!-- 1. 전체 게임 (히어로 슬라이더 + 카드 그리드 + 커뮤니티/랭킹/공지/가이드) -->
+      <div id="lnav-games" style="display:flex;flex-direction:column;gap:9px;">
+        <!-- 히어로 배너 슬라이더 -->
+        <div class="hero-wrap">
+          <section class="hero-slide active" data-slide="0">
+            <div class="hero-top-row">
+              <span class="hero-badge">SEASON 2027 · 대표 타이틀</span>
+              <div class="hero-dots">
+                <button class="hero-dot active" data-go="0" type="button"></button>
+                <button class="hero-dot" data-go="1" type="button"></button>
+              </div>
             </div>
-            <textarea id="post-body" maxlength="300" placeholder="내용을 입력하세요 (최대 300자)" required></textarea>
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="submit" class="btn-sm">글 등록</button>
+            <h1>태권도장 키우기</h1>
+            <p>관원 26명 모집부터 국기원 승단·시범단 파견까지.<br />9:16 세로 런처 비율 그대로 실행됩니다.</p>
+            <div class="hero-cta-row">
+              <button class="btn-play-main" data-launch="./game.html" data-title="🥋 태권도장 키우기" type="button">▶ PLAY NOW</button>
+              <button class="btn-hero-sub" data-focus-game="dojang" type="button">커뮤니티</button>
             </div>
-          </form>
+          </section>
 
-          <div class="post-list" id="post-list">
-            <div style="color:var(--muted);font-size:11.5px;text-align:center;padding:14px;">게시글을 불러오는 중...</div>
-          </div>
-        </section>
-
-        <section class="panel" id="view-ranking" style="display:none;">
-          <div class="section-title">
-            <span>🏆 시즌 랭킹 TOP 20</span>
-            <button class="btn-sm secondary" id="btn-refresh-rank">새로고침</button>
-          </div>
-          <div id="rank-list">
-            <div style="color:var(--muted);font-size:11.5px;text-align:center;padding:14px;">랭킹을 불러오는 중...</div>
-          </div>
-        </section>
-
-        <section class="panel" id="view-notice" style="display:none;">
-          <h3 class="section-title" style="margin-bottom:8px;">📢 업데이트 안내</h3>
-          <div class="post-list">
-            <div class="post-card">
-              <div class="post-title">[v17] 사범 임명·명예 졸업 수정 &amp; 2027 붉은 양의 해 예고</div>
-              <div class="post-body">• 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정
-• 2027 정미년(붉은 양의 해) 스킨·칭호·이벤트 준비 중
-• 모바일(360px~480px) 상단바·탭·VS 버튼 잘림 개선</div>
-              <div class="post-foot"><span>GM이든</span><span>2026-12-31</span></div>
+          <section class="hero-slide rhythm" data-slide="1">
+            <div class="hero-top-row">
+              <span class="hero-badge">UPDATE · 품(단) 4종 추가</span>
+              <div class="hero-dots">
+                <button class="hero-dot" data-go="0" type="button"></button>
+                <button class="hero-dot active" data-go="1" type="button"></button>
+              </div>
             </div>
-
-            <div class="post-card">
-              <div class="post-title">[안내] 서버 점검 및 세이브 백업 유의사항</div>
-              <div class="post-body">• 점검 시간: 오전 11:00 ~ 익일 오후 12:00 (KST)
-• 점검 시간 동안 랭킹 동기화 및 글쓰기가 제한됩니다.
-• 기기 변경·브라우저 초기화 전 JSON 내보내기로 백업해 주세요.
-• 초대된 인원 전용 포털입니다. 외부 유포 금지</div>
-              <div class="post-foot"><span>GM이든</span><span>2026-12-31</span></div>
+            <h1>품새 리듬 마스터</h1>
+            <p>태극 1~8장 및 고려·금강·태백·평원 리듬 플레이.<br />클리어 보상이 키우기 세이브로 즉시 연동됩니다.</p>
+            <div class="hero-cta-row">
+              <button class="btn-play-main" data-launch="./poomsae-rhythm.html" data-title="🎵 품새 리듬 마스터" type="button">▶ PLAY NOW</button>
+              <button class="btn-hero-sub" data-focus-game="rhythm" type="button">커뮤니티</button>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section class="panel" id="view-guide" style="display:none;">
-          <div class="section-title">
-            <span>📖 v17 공식 가이드북</span>
-            <a class="btn-sm secondary" href="./guide.html" target="_blank" rel="noopener">새창/인쇄</a>
-          </div>
-          <div class="guide-book">
-            <div class="guide-toc">
-              <button type="button" data-jump="g-sec1">1. 조작·피버</button>
-              <button type="button" data-jump="g-sec2">2. 성장 루트</button>
-              <button type="button" data-jump="g-sec3">3. 뽑기·스킨</button>
-              <button type="button" data-jump="g-sec4">4. 시설·온라인</button>
-              <button type="button" data-jump="g-sec5">5. 출석·점검</button>
+        <!-- 카테고리 필터 -->
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="all" type="button">전체 (2)</button>
+          <button class="filter-chip" data-filter="idle" type="button">키우기</button>
+          <button class="filter-chip" data-filter="rhythm" type="button">리듬·품(단)</button>
+        </div>
+
+        <!-- 게임 카드 그리드 -->
+        <div class="game-grid" id="game-grid">
+          <article class="game-card" data-cat="idle">
+            <div>
+              <div class="game-thumb dojang">
+                <span>🥋</span>
+                <span class="tag-pill">v17</span>
+              </div>
+              <div class="game-title" style="margin-top:6px;">태권도장 키우기</div>
+              <div class="game-desc">도장 경영·승단·라이벌 VS</div>
             </div>
-            <div class="guide-sections">
-              <div class="guide-sec" id="g-sec1">
-                <h4>1. 기본 조작 &amp; 피버 콤보</h4>
-                <div class="guide-shot">
-                  <img src="./images/guide-stage.png" alt="도장 연타 화면" onerror="this.style.display='none'" />
-                  <span>스크린샷: ./images/guide-stage.png</span>
+            <div>
+              <div class="game-stat" id="card-dojang-stat">시즌 0pt</div>
+              <button class="btn-card-play" data-launch="./game.html" data-title="🥋 태권도장 키우기" type="button">게임 시작</button>
+            </div>
+          </article>
+
+          <article class="game-card" data-cat="rhythm">
+            <div>
+              <div class="game-thumb rhythm">
+                <span>🎵</span>
+                <span class="tag-pill">단급 추가</span>
+              </div>
+              <div class="game-title" style="margin-top:6px;">품새 리듬 마스터</div>
+              <div class="game-desc">태극 1~8장 · 고려·금강·태백·평원</div>
+            </div>
+            <div>
+              <div class="game-stat" id="card-rhythm-stat">0/12곡 클리어</div>
+              <button class="btn-card-play" data-launch="./poomsae-rhythm.html" data-title="🎵 품새 리듬 마스터" type="button">게임 시작</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- 선택된 게임의 허브(커뮤니티/랭킹/공지/가이드) -->
+        <div id="game-tab-dojang">
+          <nav class="portal-tabs" id="dojang-subtabs">
+            <button class="portal-tab active" data-view="community" type="button">💬 커뮤니티</button>
+            <button class="portal-tab" data-view="ranking" type="button">🏆 랭킹</button>
+            <button class="portal-tab" data-view="notice" type="button">📢 공지</button>
+            <button class="portal-tab" data-view="guide" type="button">📖 가이드</button>
+          </nav>
+
+          <section class="panel" id="view-community">
+            <div class="section-title">
+              <span>도장 커뮤니티</span>
+              <button class="btn-sm secondary" id="btn-refresh-posts" type="button">새로고침</button>
+            </div>
+            <form class="write-box" id="post-form">
+              <div class="write-row">
+                <select id="post-category">
+                  <option value="자유">자유</option>
+                  <option value="공략">공략</option>
+                  <option value="도전장">도전장</option>
+                </select>
+                <input id="post-title" style="flex:1;min-width:0;" maxlength="40" placeholder="제목" required />
+              </div>
+              <textarea id="post-body" maxlength="300" placeholder="내용을 입력하세요 (최대 300자)" required></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn-sm">글 등록</button>
+              </div>
+            </form>
+            <div class="post-list" id="post-list">
+              <div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">게시글을 불러오는 중...</div>
+            </div>
+          </section>
+
+          <section class="panel" id="view-ranking" style="display:none;">
+            <div class="section-title">
+              <span>🏆 시즌 랭킹 TOP 20</span>
+              <button class="btn-sm secondary" id="btn-refresh-rank" type="button">새로고침</button>
+            </div>
+            <div id="rank-list">
+              <div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">랭킹을 불러오는 중...</div>
+            </div>
+          </section>
+
+          <section class="panel" id="view-notice" style="display:none;">
+            <h3 class="section-title">📢 패치노트 &amp; 공지</h3>
+            <div class="post-list">
+              <div class="post-card">
+                <div class="post-title">[v17] 사범 임명·명예 졸업 수정 &amp; 2027 붉은 양의 해 예고</div>
+                <div class="post-body">• 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정
+• 품새 리듬 마스터 품(단) 4종(고려·금강·태백·평원) 추가
+• 9:16 세로 런처 포털 및 TKD STUDIO CI 적용</div>
+                <div class="post-foot"><span>GM이든</span><span>2027-01-01</span></div>
+              </div>
+              <div class="post-card">
+                <div class="post-title">[안내] 서버 점검 및 세이브 백업 유의사항</div>
+                <div class="post-body">• 점검 시간: 오전 05:00 ~ 익일 오후 12:00 (KST)
+• 기기 변경·초기화 전 백업/연동 탭에서 JSON 내보내기 필수</div>
+                <div class="post-foot"><span>GM이든</span><span>2027-01-01</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="view-guide" style="display:none;">
+            <div class="section-title">
+              <span>📖 v17 공식 가이드북</span>
+              <a class="btn-sm secondary" href="./guide.html" target="_blank" rel="noopener">새창/인쇄</a>
+            </div>
+            <div class="guide-book">
+              <div class="guide-toc">
+                <button type="button" data-jump="g-sec1">1. 조작</button>
+                <button type="button" data-jump="g-sec2">2. 승단</button>
+                <button type="button" data-jump="g-sec3">3. 뽑기</button>
+                <button type="button" data-jump="g-sec4">4. 시설</button>
+                <button type="button" data-jump="g-sec5">5. 백업</button>
+              </div>
+              <div class="guide-sections">
+                <div class="guide-sec" id="g-sec1">
+                  <h4>1. 기본 조작 &amp; 피버 콤보</h4>
+                  <div class="guide-shot">
+                    <img src="./images/guide-stage.png" alt="도장 연타 화면" onerror="this.style.display='none'" />
+                    <span>./images/guide-stage.png</span>
+                  </div>
+                  <ul>
+                    <li>바닥 연타로 기합·수강료 획득, 최대 <strong>x1.6</strong>.</li>
+                    <li>돌발 송판 격파는 5초 내 15회 연타.</li>
+                  </ul>
                 </div>
-                <ul>
-                  <li>도장 바닥 연타로 <strong>기합(SP)</strong>·<strong>수강료</strong> 획득, 1.5초 내 연속 탭 시 최대 <strong>x1.6</strong>.</li>
-                  <li>돌발 송판 격파는 <strong>5초 내 15회</strong> 연타 시 보너스 지급.</li>
-                </ul>
-              </div>
-
-              <div class="guide-sec" id="g-sec2">
-                <h4>2. 성장 루트 (모집 → 사범·졸업)</h4>
-                <div class="guide-shot">
-                  <img src="./images/guide-career.png" alt="사범 임명 및 명예 졸업 화면" onerror="this.style.display='none'" />
-                  <span>스크린샷: ./images/guide-career.png</span>
+                <div class="guide-sec" id="g-sec2">
+                  <h4>2. 성장 루트</h4>
+                  <div class="guide-shot">
+                    <img src="./images/guide-career.png" alt="사범 임명 화면" onerror="this.style.display='none'" />
+                    <span>./images/guide-career.png</span>
+                  </div>
+                  <ul>
+                    <li>1품(단)~4품(단)은 국기원 탭 응시, 20세+4단에서 사범 임명/명예 졸업.</li>
+                  </ul>
                 </div>
-                <ul>
-                  <li><strong>심사 중</strong> 타이머가 열렸을 때 승급하고, 1품(단)~4품(단)은 <strong>국기원</strong> 탭에서 응시.</li>
-                  <li>20세 이상 + 4단(4품)에서 <strong>사범 임명</strong>(초당 기합 +8) 또는 <strong>명예 졸업</strong>(영구 수익 +15%).</li>
-                </ul>
-              </div>
-
-              <div class="guide-sec" id="g-sec3">
-                <h4>3. 뽑기 · 칭호 · 스킨 · 배지</h4>
-                <ul>
-                  <li>골드/기합 뽑기로 칭호·스킨 획득, <strong>명예의 전당(🏆)</strong>에서 배지 덱(최대 2개) 장착.</li>
-                  <li>2027 정미년 전설: <strong>정미년의 수호자</strong> 칭호, <strong>홍양(紅羊) 도복</strong> 스킨.</li>
-                </ul>
-              </div>
-
-              <div class="guide-sec" id="g-sec4">
-                <h4>4. 시설 · 대회 · 라이벌 · 온라인</h4>
-                <ul>
-                  <li><strong>시설/수련</strong>으로 수용·초당 수익·전투력 강화, <strong>라이벌</strong> 스냅샷 VS 및 리벤지 로그 지원.</li>
-                  <li>매크로/오토마우스 감지 시 콤보가 초기화됩니다.</li>
-                </ul>
-              </div>
-
-              <div class="guide-sec" id="g-sec5">
-                <h4>5. 출석 · 백업 · 서버 점검</h4>
-                <div class="guide-shot">
-                  <img src="./images/guide-backup.png" alt="JSON 백업 화면" onerror="this.style.display='none'" />
-                  <span>스크린샷: ./images/guide-backup.png</span>
+                <div class="guide-sec" id="g-sec3">
+                  <h4>3. 뽑기 · 칭호 · 스킨</h4>
+                  <ul>
+                    <li>2027 정미년 전설: 정미년의 수호자, 홍양 도복.</li>
+                  </ul>
                 </div>
-                <ul>
-                  <li>매일 첫 탭 시 출석 보상 및 심사 합격률 보너스(최대 +15%).</li>
-                  <li>점검 시간: <strong>오전 11:00 ~ 익일 오후 12:00 (KST)</strong>.</li>
-                  <li>기기 변경 전 <strong>설정 → JSON 내보내기</strong> 필수.</li>
-                </ul>
-                <div class="guide-warn">🔒 초대된 친구 전용 포털 · 외부 유포 금지</div>
+                <div class="guide-sec" id="g-sec4">
+                  <h4>4. 시설 · 대회 · 라이벌</h4>
+                  <ul>
+                    <li>매크로/오토마우스 감지 시 콤보 초기화.</li>
+                  </ul>
+                </div>
+                <div class="guide-sec" id="g-sec5">
+                  <h4>5. 출석 · 백업 · 점검</h4>
+                  <div class="guide-shot">
+                    <img src="./images/guide-backup.png" alt="JSON 백업 화면" onerror="this.style.display='none'" />
+                    <span>./images/guide-backup.png</span>
+                  </div>
+                  <div class="guide-warn">🔒 초대된 친구 전용 포털 · 외부 유포 금지</div>
+                </div>
               </div>
             </div>
+          </section>
+        </div>
+
+        <div id="game-tab-rhythm" style="display:none;">
+          <nav class="portal-tabs two-col" id="rhythm-subtabs">
+            <button class="portal-tab active" data-rview="community" type="button">💬 리듬 커뮤니티</button>
+            <button class="portal-tab" data-rview="notice" type="button">📢 리듬 공지</button>
+          </nav>
+
+          <section class="panel" id="rview-community">
+            <div class="section-title">
+              <span>품새 리듬 커뮤니티</span>
+              <button class="btn-sm secondary" id="btn-refresh-rposts" type="button">새로고침</button>
+            </div>
+            <form class="write-box" id="rpost-form">
+              <div class="write-row">
+                <select id="rpost-category">
+                  <option value="자유">자유</option>
+                  <option value="공략">공략</option>
+                  <option value="기록인증">기록인증</option>
+                </select>
+                <input id="rpost-title" style="flex:1;min-width:0;" maxlength="40" placeholder="제목 (예: 고려 S랭크!)" required />
+              </div>
+              <textarea id="rpost-body" maxlength="300" placeholder="박자 팁이나 소감을 남겨보세요" required></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn-sm">글 등록</button>
+              </div>
+            </form>
+            <div class="post-list" id="rpost-list">
+              <div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">게시글을 불러오는 중...</div>
+            </div>
+          </section>
+
+          <section class="panel" id="rview-notice" style="display:none;">
+            <h3 class="section-title">📢 품새 리듬 공지</h3>
+            <div class="post-list">
+              <div class="post-card">
+                <div class="post-title">[UPDATE] 품(단) 4종 추가</div>
+                <div class="post-body">• 태극 1~8장 + 고려·금강·태백·평원 지원
+• 상단 ⛶ 버튼으로 전체 화면 전환 지원</div>
+                <div class="post-foot"><span>TKD STUDIO</span><span>2027-01-01</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 2. 내 기록 탭 -->
+      <div id="lnav-records" style="display:none;">
+        <section class="panel">
+          <div class="section-title">
+            <span>📊 내 도장 &amp; 리듬 기록</span>
+            <button class="btn-sm secondary" id="btn-sync-records" type="button">새로고침</button>
           </div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-label">기합 (SP)</div><div class="stat-val" id="rec-sp">0</div></div>
+            <div class="stat-box"><div class="stat-label">골드</div><div class="stat-val" id="rec-gold">0</div></div>
+            <div class="stat-box"><div class="stat-label">시즌 포인트</div><div class="stat-val" id="rec-pts">0</div></div>
+            <div class="stat-box"><div class="stat-label">리듬 클리어</div><div class="stat-val" id="rec-cleared">0 / 12</div></div>
+          </div>
+          <div class="post-list" id="rhythm-records-list"></div>
         </section>
       </div>
 
-      <!-- ==================== 품새 리듬 마스터 탭 영역 ==================== -->
-      <div id="game-tab-rhythm" style="display:none;">
-        <section class="hero rhythm-hero">
-          <div class="hero-badge">TKD STUDIO · 태극 1장~8장 리듬 연동</div>
-          <h1>품새 리듬 마스터[BETA]</h1>
-          <p>박자에 맞춰 막기·지르기·발차기·기합을 입력하고<br />클리어 보상을 <strong>태권도장 키우기</strong>로 바로 받으세요!</p>
-          <button class="btn-play-main" id="btn-launch-rhythm">▶ 품새 리듬 플레이</button>
-        </section>
-
-        <nav class="portal-tabs two-col" id="rhythm-subtabs">
-          <button class="portal-tab active" data-rview="community">💬 커뮤니티</button>
-          <button class="portal-tab" data-rview="notice">📢 공지</button>
-        </nav>
-
-        <section class="panel" id="rview-community">
-          <div class="section-title">
-            <span>품새 리듬 커뮤니티</span>
-            <button class="btn-sm secondary" id="btn-refresh-rposts">새로고침</button>
+      <!-- 3. 백업/연동 탭 -->
+      <div id="lnav-backup" style="display:none;">
+        <section class="panel">
+          <h3 class="section-title">💾 세이브 JSON 백업 &amp; 복원</h3>
+          <p style="font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.45;">
+            <code>taekwondo_dojang_save_v16</code>와 <code>tkd_studio_poomsae_rhythm_v1</code>을 한 번에 내보내거나 복원합니다.
+          </p>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button class="btn-sm" id="btn-export-json" type="button">JSON 복사</button>
+            <button class="btn-sm secondary" id="btn-import-json" type="button">JSON 복원</button>
           </div>
-
-          <form class="write-box" id="rpost-form">
-            <div class="write-row">
-              <select id="rpost-category">
-                <option value="자유">자유</option>
-                <option value="공략">공략</option>
-                <option value="기록인증">기록인증</option>
-              </select>
-              <input id="rpost-title" style="flex:1;min-width:0;" maxlength="40" placeholder="제목 (예: 태극 3장 S랭크!)" required />
-            </div>
-            <textarea id="rpost-body" maxlength="300" placeholder="박자 팁이나 소감을 남겨보세요 (최대 300자)" required></textarea>
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="submit" class="btn-sm">글 등록</button>
-            </div>
-          </form>
-
-          <div class="post-list" id="rpost-list">
-            <div style="color:var(--muted);font-size:11.5px;text-align:center;padding:14px;">게시글을 불러오는 중...</div>
-          </div>
-        </section>
-
-        <section class="panel" id="rview-notice" style="display:none;">
-          <h3 class="section-title" style="margin-bottom:8px;">📢 품새 리듬 마스터 공지</h3>
-          <div class="post-list">
-            <div class="post-card">
-              <div class="post-title">[BETA] 태극 1장~8장 품새 리듬 마스터 추가</div>
-              <div class="post-body">• 태극 1장(건) ~ 8장(곤) 동작 흐름 기반 4레인 리듬 플레이 지원
-• PC(A/S/D/F 또는 방향키) 및 모바일 하단 4버튼 터치 지원
-• S/A/B/C 랭크 달성 시 키우기 세이브(기합·골드·시즌pt) 자동 연동</div>
-              <div class="post-foot"><span>TKD 스튜디오</span><span>2027-01-01</span></div>
-            </div>
-            <div class="post-card">
-              <div class="post-title">[안내] 세이브 연동 및 브라우저 주의사항</div>
-              <div class="post-body">• 같은 도메인(GitHub Pages 또는 로컬 서버)에서 열어야 키우기 보상이 합산됩니다.
-• 커뮤니티 글은 Firestore의 rhythm_community_posts 컬렉션에 저장됩니다.</div>
-              <div class="post-foot"><span>TKD 스튜디오</span><span>2027-01-01</span></div>
-            </div>
-          </div>
+          <textarea id="backup-json-area" placeholder="여기에 백업 JSON이 표시되거나 붙여넣어 복원하세요." style="min-height:140px;"></textarea>
         </section>
       </div>
     </div>
 
-    <!-- 게임 실행 오버레이 -->
+    <!-- 게임 런처 오버레이 -->
     <div class="game-overlay" id="game-overlay">
       <div class="game-topbar">
         <span id="game-overlay-title">🥋 태권도장 키우기</span>
-        <button class="btn-sm danger" id="btn-close-game">포털로</button>
+        <button class="btn-sm danger" id="btn-close-game" type="button">포털로</button>
       </div>
       <iframe class="game-frame" id="game-frame" allow="autoplay; fullscreen"></iframe>
     </div>
 
-    <!-- 서버 점검 중 팝업 -->
-    <div class="maint-backdrop" id="maint-popup" role="dialog" aria-modal="true" aria-labelledby="maint-title">
+    <!-- 서버 점검 팝업 -->
+    <div class="maint-backdrop" id="maint-popup" role="dialog" aria-modal="true">
       <div class="maint-card">
         <div class="maint-badge">MAINTENANCE</div>
-        <h2 class="maint-title" id="maint-title">🛠️ 서버 점검 중</h2>
-        <p class="maint-desc" id="maint-desc">
-          v17 업데이트(사범 임명·명예 졸업 수정) 및<br />
-          랭킹 안정화 작업을 진행 중입니다.
-        </p>
-        <div class="maint-meta" id="maint-meta">점검 시간: 오전 11:00 ~ 익일 오후 12:00 (KST)</div>
-        <button class="maint-btn" id="maint-close-btn" style="display:none;">미리보기 닫기</button>
+        <h2 class="maint-title">🛠️ 서버 점검 중</h2>
+        <p class="maint-desc">업데이트 및 랭킹 안정화 작업을 진행 중입니다.</p>
+        <div class="maint-meta" id="maint-meta">점검 시간: 오전 05:00 ~ 익일 오후 12:00 (KST)</div>
+        <button class="maint-btn" id="maint-close-btn" style="display:none;" type="button">미리보기 닫기</button>
       </div>
     </div>
   </div>
@@ -742,7 +995,6 @@
     const maintPopup = document.getElementById("maint-popup");
     const maintMeta = document.getElementById("maint-meta");
     const maintCloseBtn = document.getElementById("maint-close-btn");
-
     maintMeta.textContent = `점검 시간: ${MAINTENANCE_TIME}`;
     if (MAINTENANCE_MODE) {
       maintPopup.classList.add("open");
@@ -761,11 +1013,13 @@
       appId: "1:515724925010:web:36d47c5f992b301df2a78b",
       measurementId: "G-DDYJF1VDED"
     };
-
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const DOJANG_SAVE_KEY = "taekwondo_dojang_save_v16";
+    const RHYTHM_SAVE_KEY = "tkd_studio_poomsae_rhythm_v1";
     const NICK_KEY = "tae_online_nick_v16";
+
     function getNick() {
       return (localStorage.getItem(NICK_KEY) || "관원").trim().slice(0, 16);
     }
@@ -775,29 +1029,88 @@
     syncNickUI();
 
     document.getElementById("btn-set-nick").onclick = () => {
-      const next = prompt("포털과 게임에서 사용할 닉네임을 입력하세요 (최대 16자):", getNick());
+      const next = prompt("닉네임을 입력하세요 (최대 16자):", getNick());
       if (next && next.trim()) {
         localStorage.setItem(NICK_KEY, next.trim().slice(0, 16));
         syncNickUI();
       }
     };
 
-    // 메인 게임 탭 전환 (키우기 / 품새 리듬)
-    document.querySelectorAll(".game-switch-btn").forEach(btn => {
-      btn.onclick = () => {
-        const g = btn.dataset.game;
-        document.querySelectorAll(".game-switch-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.getElementById("game-tab-dojang").style.display = g === "dojang" ? "block" : "none";
-        document.getElementById("game-tab-rhythm").style.display = g === "rhythm" ? "block" : "none";
-        if (g === "rhythm") loadRhythmPosts();
+    // 포털 전체화면 토글 + 리듬게임 postMessage 연동
+    const portalShell = document.getElementById("portal-shell");
+    const portalFsBtn = document.getElementById("btn-portal-fs");
+    async function togglePortalFullscreen() {
+      try {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          portalShell.classList.remove("pseudo-fs");
+        } else if (portalShell.requestFullscreen) {
+          await portalShell.requestFullscreen();
+        } else if (portalShell.webkitRequestFullscreen) {
+          await portalShell.webkitRequestFullscreen();
+        } else {
+          portalShell.classList.toggle("pseudo-fs");
+        }
+      } catch {
+        portalShell.classList.toggle("pseudo-fs");
+      }
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement) || portalShell.classList.contains("pseudo-fs");
+      portalFsBtn.classList.toggle("active", active);
+      portalFsBtn.textContent = active ? "🗗" : "⛶";
+    }
+    portalFsBtn.onclick = togglePortalFullscreen;
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "TKD_TOGGLE_FULLSCREEN") togglePortalFullscreen();
+    });
+
+    // 런처 상단 3메뉴
+    window.switchLauncherNav = (name) => {
+      document.querySelectorAll(".lnav-btn").forEach(b => b.classList.toggle("active", b.dataset.lnav === name));
+      document.getElementById("lnav-games").style.display = name === "games" ? "flex" : "none";
+      document.getElementById("lnav-records").style.display = name === "records" ? "block" : "none";
+      document.getElementById("lnav-backup").style.display = name === "backup" ? "block" : "none";
+      if (name === "records") renderRecords();
+    };
+    document.querySelectorAll(".lnav-btn").forEach(btn => {
+      btn.onclick = () => switchLauncherNav(btn.dataset.lnav);
+    });
+
+    // 히어로 슬라이더
+    function setHeroSlide(idx) {
+      document.querySelectorAll(".hero-slide").forEach(s => s.classList.toggle("active", Number(s.dataset.slide) === idx));
+      document.querySelectorAll(".hero-dot").forEach(d => d.classList.toggle("active", Number(d.dataset.go) === idx));
+    }
+    document.querySelectorAll(".hero-dot").forEach(d => {
+      d.onclick = () => setHeroSlide(Number(d.dataset.go));
+    });
+
+    // 카테고리 필터
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.onclick = () => {
+        const f = chip.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c === chip));
+        document.querySelectorAll("#game-grid .game-card").forEach(card => {
+          card.style.display = (f === "all" || card.dataset.cat === f) ? "flex" : "none";
+        });
       };
+    });
+
+    // 게임 허브 포커스
+    function focusGameHub(game) {
+      document.getElementById("game-tab-dojang").style.display = game === "dojang" ? "block" : "none";
+      document.getElementById("game-tab-rhythm").style.display = game === "rhythm" ? "block" : "none";
+      if (game === "rhythm") loadRhythmPosts();
+    }
+    document.querySelectorAll("[data-focus-game]").forEach(b => {
+      b.onclick = () => focusGameHub(b.dataset.focusGame);
     });
 
     // 게임 런처 오버레이
     const overlay = document.getElementById("game-overlay");
     const frame = document.getElementById("game-frame");
     const overlayTitle = document.getElementById("game-overlay-title");
-
     function launchGame(src, title) {
       if (MAINTENANCE_MODE && maintPopup.classList.contains("open")) return;
       overlayTitle.textContent = title;
@@ -807,12 +1120,15 @@
       }
       overlay.classList.add("open");
     }
+    document.querySelectorAll("[data-launch]").forEach(btn => {
+      btn.onclick = () => launchGame(btn.dataset.launch, btn.dataset.title);
+    });
+    document.getElementById("btn-close-game").onclick = () => {
+      overlay.classList.remove("open");
+      renderRecords();
+    };
 
-    document.getElementById("btn-launch-dojang").onclick = () => launchGame("./game.html", "🥋 태권도장 키우기");
-    document.getElementById("btn-launch-rhythm").onclick = () => launchGame("./poomsae-rhythm.html", "🎵 품새 리듬 마스터");
-    document.getElementById("btn-close-game").onclick = () => overlay.classList.remove("open");
-
-    // 키우기 서브탭
+    // 서브탭 전환
     document.querySelectorAll("#dojang-subtabs .portal-tab").forEach(btn => {
       btn.onclick = () => {
         const view = btn.dataset.view;
@@ -823,8 +1139,6 @@
         if (view === "ranking") loadRankings();
       };
     });
-
-    // 리듬게임 서브탭 (커뮤니티 / 공지)
     document.querySelectorAll("#rhythm-subtabs .portal-tab").forEach(btn => {
       btn.onclick = () => {
         const rview = btn.dataset.rview;
@@ -834,14 +1148,56 @@
         if (rview === "community") loadRhythmPosts();
       };
     });
-
     document.querySelectorAll("[data-jump]").forEach(btn => {
-      btn.onclick = () => {
-        const target = document.getElementById(btn.dataset.jump);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
+      btn.onclick = () => document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
+    // 로컬 세이브 요약 & 백업
+    function readJson(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+    function renderRecords() {
+      const ds = readJson(DOJANG_SAVE_KEY, { sp: 0, gold: 0, seasonPoints: 0 });
+      const rs = readJson(RHYTHM_SAVE_KEY, { records: {} });
+      const entries = Object.entries(rs.records || {});
+      const pts = Number(ds.seasonPoints || 0);
+      document.getElementById("card-dojang-stat").textContent = `시즌 ${pts.toLocaleString()}pt`;
+      document.getElementById("card-rhythm-stat").textContent = `${entries.length}/12곡 클리어`;
+      document.getElementById("rec-sp").textContent = Number(ds.sp || 0).toLocaleString();
+      document.getElementById("rec-gold").textContent = Number(ds.gold || 0).toLocaleString();
+      document.getElementById("rec-pts").textContent = pts.toLocaleString();
+      document.getElementById("rec-cleared").textContent = `${entries.length} / 12`;
+
+      const list = document.getElementById("rhythm-records-list");
+      list.innerHTML = entries.length
+        ? entries.map(([id, rec]) => `<div class="rank-row"><strong>${escapeHtml(id)}</strong><span>${escapeHtml(rec.rank)} · ${Number(rec.score || 0).toLocaleString()}점</span></div>`).join("")
+        : `<div style="color:var(--muted);font-size:11px;text-align:center;padding:10px;">아직 품새 리듬 기록이 없습니다.</div>`;
+    }
+    renderRecords();
+
+    document.getElementById("btn-sync-records").onclick = renderRecords;
+    document.getElementById("btn-export-json").onclick = async () => {
+      const payload = JSON.stringify({
+        dojang: readJson(DOJANG_SAVE_KEY, null),
+        rhythm: readJson(RHYTHM_SAVE_KEY, null)
+      }, null, 2);
+      const area = document.getElementById("backup-json-area");
+      area.value = payload;
+      try { await navigator.clipboard?.writeText(payload); alert("백업 JSON이 복사되었습니다."); } catch {}
+    };
+    document.getElementById("btn-import-json").onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("backup-json-area").value);
+        if (parsed.dojang) localStorage.setItem(DOJANG_SAVE_KEY, JSON.stringify(parsed.dojang));
+        if (parsed.rhythm) localStorage.setItem(RHYTHM_SAVE_KEY, JSON.stringify(parsed.rhythm));
+        renderRecords();
+        alert("세이브 복원 완료!");
+      } catch (e) {
+        alert("JSON 형식 오류: " + e.message);
+      }
+    };
+
+    // Firestore 커뮤니티 & 랭킹
     function renderPostCollection(collectionName, boxId) {
       return async () => {
         const box = document.getElementById(boxId);
@@ -849,7 +1205,7 @@
           const q = query(collection(db, collectionName), orderBy("createdAt", "desc"), limit(30));
           const snap = await getDocs(q);
           if (snap.empty) {
-            box.innerHTML = `<div style="color:var(--muted);font-size:11.5px;text-align:center;padding:14px;">아직 등록된 글이 없습니다.</div>`;
+            box.innerHTML = `<div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">아직 등록된 글이 없습니다.</div>`;
             return;
           }
           const html = [];
@@ -861,7 +1217,7 @@
               <article class="post-card">
                 <div class="post-head">
                   <span class="cat-badge ${cls}">${escapeHtml(p.category || "자유")}</span>
-                  <span style="font-size:10px;color:var(--muted);">${dt}</span>
+                  <span style="font-size:9.5px;color:var(--muted);">${dt}</span>
                 </div>
                 <div class="post-title">${escapeHtml(p.title || "")}</div>
                 <div class="post-body">${escapeHtml(p.body || "")}</div>
@@ -871,11 +1227,10 @@
           });
           box.innerHTML = html.join("");
         } catch (err) {
-          box.innerHTML = `<div style="color:#ff8787;font-size:11px;text-align:center;padding:12px;">불러오기 실패<br/>${escapeHtml(err.message)}</div>`;
+          box.innerHTML = `<div style="color:#ff8787;font-size:10.5px;text-align:center;padding:10px;">불러오기 실패: ${escapeHtml(err.message)}</div>`;
         }
       };
     }
-
     const loadPosts = renderPostCollection("community_posts", "post-list");
     const loadRhythmPosts = renderPostCollection("rhythm_community_posts", "rpost-list");
 
@@ -887,17 +1242,11 @@
       const body = document.getElementById("post-body").value.trim();
       if (!title || !body) return;
       try {
-        await addDoc(collection(db, "community_posts"), {
-          category, title, body,
-          author: getNick(),
-          createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "community_posts"), { category, title, body, author: getNick(), createdAt: serverTimestamp() });
         document.getElementById("post-title").value = "";
         document.getElementById("post-body").value = "";
         loadPosts();
-      } catch (err) {
-        alert("글 등록 실패: " + err.message);
-      }
+      } catch (err) { alert("글 등록 실패: " + err.message); }
     };
 
     document.getElementById("rpost-form").onsubmit = async (e) => {
@@ -908,17 +1257,11 @@
       const body = document.getElementById("rpost-body").value.trim();
       if (!title || !body) return;
       try {
-        await addDoc(collection(db, "rhythm_community_posts"), {
-          category, title, body,
-          author: getNick(),
-          createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "rhythm_community_posts"), { category, title, body, author: getNick(), createdAt: serverTimestamp() });
         document.getElementById("rpost-title").value = "";
         document.getElementById("rpost-body").value = "";
         loadRhythmPosts();
-      } catch (err) {
-        alert("글 등록 실패: " + err.message);
-      }
+      } catch (err) { alert("글 등록 실패: " + err.message); }
     };
 
     async function loadRankings() {
@@ -927,7 +1270,7 @@
         const q = query(collection(db, "dojang_rankings_v16"), orderBy("seasonPoints", "desc"), limit(20));
         const snap = await getDocs(q);
         if (snap.empty) {
-          box.innerHTML = `<div style="color:var(--muted);font-size:11.5px;text-align:center;padding:14px;">등록된 랭킹이 없습니다.</div>`;
+          box.innerHTML = `<div style="color:var(--muted);font-size:11px;text-align:center;padding:12px;">등록된 랭킹이 없습니다.</div>`;
           return;
         }
         let idx = 0;
@@ -938,14 +1281,14 @@
           idx++;
           rows.push(`
             <div class="rank-row">
-              <div><strong>${medal} ${escapeHtml(r.nickname || "관원")}</strong><br/><span style="font-size:10px;color:var(--muted);">${escapeHtml(r.rankTitle || "동네 태권도장")} · 전투력 ${Number(r.power || 0).toLocaleString()}</span></div>
+              <div><strong>${medal} ${escapeHtml(r.nickname || "관원")}</strong><br/><span style="font-size:9.5px;color:var(--muted);">${escapeHtml(r.rankTitle || "동네 태권도장")} · 전투력 ${Number(r.power || 0).toLocaleString()}</span></div>
               <strong style="color:var(--gold);">${Number(r.seasonPoints || 0).toLocaleString()}pt</strong>
             </div>
           `);
         });
         box.innerHTML = rows.join("");
       } catch (err) {
-        box.innerHTML = `<div style="color:#ff8787;font-size:11px;text-align:center;padding:12px;">랭킹 불러오기 실패: ${escapeHtml(err.message)}</div>`;
+        box.innerHTML = `<div style="color:#ff8787;font-size:10.5px;text-align:center;padding:10px;">랭킹 불러오기 실패: ${escapeHtml(err.message)}</div>`;
       }
     }
 
@@ -959,4 +1302,4 @@
     loadPosts();
   </script>
 </body>
-</html>
+</html>")
