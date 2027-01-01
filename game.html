@@ -687,9 +687,6 @@
     .notice-card { background: #fffdf8; border: 2px solid #c9ae82; border-radius: 12px; padding: 11px; line-height: 1.5; margin-bottom: 10px; }
     .notice-heading { font-size: 13px; font-weight: 900; color: var(--cinnabar); margin: 0 0 6px; }
     .notice-meta { background: #fff4d6; border: 1px solid #dcc28e; border-radius: 9px; padding: 6px 9px; margin: 7px 0; font-size: 11px; }
-    .notice-table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 11px; }
-    .notice-table th, .notice-table td { border: 1px solid #cdb38a; padding: 6px 7px; text-align: center; }
-    .notice-table th { background: #efe0c4; color: var(--wood-dark); font-weight: 900; }
     .notice-warning { background: #fdeae7; border: 1.5px solid var(--cinnabar); border-radius: 9px; padding: 7px 9px; font-size: 10.5px; font-weight: 800; color: #8c2319; margin: 7px 0; }
 
     .member-list { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
@@ -739,6 +736,39 @@
     .toggle-btn { min-width: 68px; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .toggle-btn.on { background: #2f9e44; color: #fff; }
     .toggle-btn.off { background: #dee2e6; color: #495057; }
+
+    .coupon-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px solid #d6be96;
+    }
+    .coupon-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .coupon-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #b89866;
+      background: #fffdf8;
+      color: var(--ink);
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .coupon-status {
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      min-height: 16px;
+      color: var(--muted);
+    }
 
     .event-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px; }
     .event-popup.show { display: flex; }
@@ -922,6 +952,15 @@
         </div>
         <input class="volume-slider" type="range" id="sfx-vol-slider" min="0" max="100" value="80" />
       </div>
+      <div class="coupon-box">
+        <div class="sound-label">🎟️ 이벤트 쿠폰 코드 입력</div>
+        <div class="sound-sub">당첨/이벤트 코드를 입력하면 칭호·스킨·재화를 받습니다. (계정당 1회)</div>
+        <div class="coupon-row">
+          <input class="coupon-input" id="coupon-code-input" maxlength="32" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: SHEEP2027-WIN" />
+          <button class="btn-action gold" style="width:auto;padding:7px 14px;white-space:nowrap;" id="btn-redeem-coupon">적용</button>
+        </div>
+        <div class="coupon-status" id="coupon-status-msg"></div>
+      </div>
       <div style="margin-top:12px;padding-top:10px;border-top:2px solid #d6be96;">
         <div class="sound-label" style="margin-bottom:6px;">💾 세이브 백업 / 복원 (JSON)</div>
         <div class="sound-sub" style="margin-bottom:8px;">카톡 인앱 브라우저·기기 변경 시 데이터를 파일로 백업하거나 복원합니다.</div>
@@ -981,7 +1020,8 @@
       { id: "iron_shin", name: "무쇠 정강이", buff: "전투력 +12%", rarity: "rare", powerMult: 1.12 },
       { id: "poomsae_master", name: "품새의 혼", buff: "심사 합격률 +8%", rarity: "rare", examBonus: 8 },
       { id: "golden_dojang", name: "황금 도장 관장", buff: "수강료 +15% · 전투력 +10%", rarity: "legend", goldMult: 1.15, powerMult: 1.1 },
-      { id: "red_sheep_2027", name: "정미년의 수호자", buff: "수강료 +18% · 기합 +12%", rarity: "legend", goldMult: 1.18, spMult: 1.12 }
+      { id: "red_sheep_2027", name: "정미년의 수호자", buff: "수강료 +18% · 기합 +12%", rarity: "legend", goldMult: 1.18, spMult: 1.12 },
+      { id: "pioneer_2027", name: "정미년 개척자", buff: "수강료 +20% · 전투력 +12% · 기합 +12%", rarity: "legend", goldMult: 1.2, powerMult: 1.12, spMult: 1.12 }
     ];
 
     const SKIN_POOL = [
@@ -991,6 +1031,29 @@
       { id: "sakura", name: "벚꽃 수련복", cls: "skin-sakura", label: "벚꽃", rarity: "legend", goldMult: 1.2, spMult: 1.15 },
       { id: "red_sheep", name: "홍양(紅羊) 도복", cls: "skin-red-sheep", label: "홍양", rarity: "legend", goldMult: 1.22, spMult: 1.18 }
     ];
+
+    const COUPON_CODES = {
+      "SHEEP2027-WIN": {
+        label: "정미년 개척자 칭호 + 홍양 도복 + 2,000G + 100pt",
+        titleId: "pioneer_2027",
+        skinId: "red_sheep",
+        gold: 2000,
+        sp: 0,
+        seasonPoints: 100
+      },
+      "DOJANG2027": {
+        label: "1,500G + 기합 500 + 40pt",
+        gold: 1500,
+        sp: 500,
+        seasonPoints: 40
+      },
+      "SEOME-GIFT": {
+        label: "1,000G + 50pt",
+        gold: 1000,
+        sp: 0,
+        seasonPoints: 50
+      }
+    };
 
     const DEMO_MISSIONS = [
       { id: "festival", name: "지역 축제 축하 공연", sec: 30, gold: 1200, fame: 18, sp: 120 },
@@ -1269,6 +1332,7 @@
         highestBeltIdx: 0, equippedBadges: [],
         unlockedTitles: ["novice"], equippedTitleId: "novice",
         unlockedSkins: ["default"], equippedSkinId: "default",
+        redeemedCoupons: [],
         streakDays: 0, lastAttendanceDate: "",
         revengeLogs: [],
         facilities: { mat: 0, sandbag: 0, ac: 0, bus: 0 },
@@ -1311,6 +1375,7 @@
           equippedTitleId: parsed.equippedTitleId || "novice",
           unlockedSkins: Array.isArray(parsed.unlockedSkins) && parsed.unlockedSkins.length ? parsed.unlockedSkins : ["default"],
           equippedSkinId: parsed.equippedSkinId || "default",
+          redeemedCoupons: Array.isArray(parsed.redeemedCoupons) ? parsed.redeemedCoupons.map(c => String(c).toUpperCase()) : [],
           streakDays: Number(parsed.streakDays || 0),
           lastAttendanceDate: String(parsed.lastAttendanceDate || ""),
           revengeLogs: Array.isArray(parsed.revengeLogs) ? parsed.revengeLogs.slice(0, 5) : loadRevengeLogs(),
@@ -1322,6 +1387,50 @@
     }
 
     function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
+
+    function redeemCouponCode(rawCode) {
+      const statusEl = document.getElementById("coupon-status-msg");
+      const code = String(rawCode || "").trim().toUpperCase();
+      if (!code) {
+        if (statusEl) { statusEl.style.color = "#b63426"; statusEl.textContent = "쿠폰 코드를 먼저 입력하세요."; }
+        showToast("쿠폰 코드를 입력하세요.");
+        return false;
+      }
+      const reward = COUPON_CODES[code];
+      if (!reward) {
+        DojoAudio.playSfx("lose");
+        if (statusEl) { statusEl.style.color = "#b63426"; statusEl.textContent = `존재하지 않는 쿠폰 코드입니다: ${code}`; }
+        showToast("유효하지 않은 쿠폰 코드입니다.");
+        return false;
+      }
+      if (state.redeemedCoupons.includes(code)) {
+        DojoAudio.playSfx("lose");
+        if (statusEl) { statusEl.style.color = "#b63426"; statusEl.textContent = `이미 사용한 쿠폰입니다: ${code}`; }
+        showToast("이미 사용한 쿠폰입니다.");
+        return false;
+      }
+
+      state.redeemedCoupons.push(code);
+      if (reward.titleId) {
+        if (!state.unlockedTitles.includes(reward.titleId)) state.unlockedTitles.push(reward.titleId);
+        state.equippedTitleId = reward.titleId;
+      }
+      if (reward.skinId) {
+        if (!state.unlockedSkins.includes(reward.skinId)) state.unlockedSkins.push(reward.skinId);
+        state.equippedSkinId = reward.skinId;
+      }
+      if (reward.gold) state.gold += reward.gold;
+      if (reward.sp) state.sp += reward.sp;
+      if (reward.seasonPoints) addSeasonPoints(reward.seasonPoints);
+
+      saveState();
+      renderAll();
+      triggerSealStamp("쿠폰 지급", reward.label);
+      DojoAudio.playSfx("win");
+      if (statusEl) { statusEl.style.color = "#2b8a3e"; statusEl.textContent = `✅ 지급 완료: ${reward.label}`; }
+      showToast(`🎟️ 쿠폰 적용 완료! ${reward.label}`);
+      return true;
+    }
 
     function claimDailyAttendanceOnFirstTap() {
       const today = getKstDateKey();
@@ -1469,7 +1578,7 @@
         else { state.gold += 600; msg = `✨ 중복 스킨 환급! +600G`; }
         state.equippedSkinId = skin.id;
       } else if (roll < 75) {
-        const title = pick(TITLES_POOL.slice(1));
+        const title = pick(TITLES_POOL.slice(1, 6));
         if (!state.unlockedTitles.includes(title.id)) { state.unlockedTitles.push(title.id); msg = `🏅 신규 칭호 획득! [${title.name}]`; }
         else { state.sp += 450; msg = `🏅 중복 칭호 환급! +450 기합`; }
         state.equippedTitleId = title.id;
@@ -1615,7 +1724,6 @@
           state.traits[picked] = rollTrait(); state.recruitedIndices.push(picked); state.selectedIdx = picked;
           addSeasonPoints(20); DojoAudio.playSfx("buy"); showToast(`🎲 ${state.names[picked]} 입단!`); saveState(); renderAll();
         };
-        // 사범 임명 버튼 연결
         const mBtn = document.getElementById("btn-make-master");
         if (mBtn && canCareer && !isMaster) mBtn.onclick = () => {
           if (state.masters.includes(selIdx)) return;
@@ -1628,7 +1736,6 @@
           saveState();
           renderAll();
         };
-        // 명예 졸업 버튼 연결
         const gBtn = document.getElementById("btn-graduate");
         if (gBtn && canCareer) gBtn.onclick = () => {
           if (state.recruitedIndices.length <= 1) {
@@ -1781,9 +1888,9 @@
             <div class="notice-meta">2026년 12월 31일 · 붉은 양의 해 기념</div>
             <div class="item-desc" style="color:#241911;line-height:1.5;">
               • 사범 임명 / 명예 졸업 버튼 동작 및 저장 연동 수정<br />
-              • 신규 전설 칭호 <strong>정미년의 수호자</strong> 추가<br />
+              • 신규 전설 칭호 <strong>정미년의 수호자</strong>·<strong>정미년 개척자</strong> 추가<br />
               • 신규 전설 스킨 <strong>홍양(紅羊) 도복</strong> 추가<br />
-              • 모바일(360px~480px) 상단바·탭·VS 버튼 비율 조정
+              • 설정(⚙️) 메뉴에 <strong>이벤트 쿠폰 코드 입력</strong> 추가
             </div>
             <div class="notice-warning">🔒 초대된 친구 전용 · 외부 유포 금지</div>
           </div>
@@ -1885,7 +1992,22 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.activeTab = btn.dataset.tab; if (state.activeTab === "notice") { state.seenNoticeVersion = NOTICE_VERSION; saveState(); } renderTab(); });
-    document.getElementById("btn-open-settings").onclick = () => { syncSoundButtons(); document.getElementById("modal-settings").classList.add("show"); };
+    document.getElementById("btn-open-settings").onclick = () => {
+      syncSoundButtons();
+      const statusEl = document.getElementById("coupon-status-msg");
+      if (statusEl) { statusEl.style.color = "#6c533c"; statusEl.textContent = `사용 완료 쿠폰: ${state.redeemedCoupons.length}개`; }
+      document.getElementById("modal-settings").classList.add("show");
+    };
+    document.getElementById("btn-redeem-coupon").onclick = () => {
+      const input = document.getElementById("coupon-code-input");
+      if (redeemCouponCode(input?.value) && input) input.value = "";
+    };
+    document.getElementById("coupon-code-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btn-redeem-coupon").click();
+      }
+    });
     document.getElementById("btn-toggle-bgm").onclick = () => { state.bgmOn = !state.bgmOn; if (state.bgmOn) DojoAudio.startBgm(); else DojoAudio.stopBgm(); syncSoundButtons(); saveState(); };
     document.getElementById("btn-toggle-sfx").onclick = () => { state.sfxOn = !state.sfxOn; if (state.sfxOn) { DojoAudio.ensureCtx(); DojoAudio.playSfx("buy"); } syncSoundButtons(); saveState(); };
     document.getElementById("bgm-vol-slider").oninput = (e) => { state.bgmVolume = Number(e.target.value) / 100; syncSoundButtons(); saveState(); };
