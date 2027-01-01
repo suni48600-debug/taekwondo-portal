@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>품새 리듬 마스터 · TKD 스튜디오</title>
+  <style>
+    :root {
+      --bg-dark: #140f0a;
+      --wood-dark: #3d2616;
+      --wood-mid: #6e4728;
+      --hanji: #f7efe0;
+      --ink: #241911;
+      --muted: #6c533c;
+      --gold: #c9962b;
+      --gold-bright: #f2cf70;
+      --cinnabar: #b63426;
+      --indigo: #244b7a;
+      --lane-a: #339af0;
+      --lane-s: #ffd43b;
+      --lane-d: #ff6b6b;
+      --lane-f: #51cf66;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg-dark);
+      color: #fff6e3;
+    }
+
+    .app {
+      width: 100vw;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #26160c 0%, #140f0a 100%);
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      background: linear-gradient(180deg, #3c2414, #26160c);
+      border-bottom: 2px solid var(--gold);
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-studio {
+      font-size: 9px;
+      color: var(--gold-bright);
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff8e6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pills {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(242, 207, 112, 0.14);
+      border: 1px solid rgba(242, 207, 112, 0.45);
+      white-space: nowrap;
+    }
+
+    .btn-small {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #9f7422;
+      background: linear-gradient(180deg, #f8e7c4, #dfc188);
+      color: #2c1a0e;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 화면 전환 */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .screen.active { display: flex; }
+
+    /* 선곡(태극 1~8장) 화면 */
+    .select-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profile-card {
+      background: linear-gradient(135deg, #3a2314, #24150b);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-info { font-size: 11px; line-height: 1.45; }
+    .profile-info strong { color: var(--gold-bright); }
+
+    .song-card {
+      background: linear-gradient(180deg, #fffdf9, #f4e7cb);
+      color: var(--ink);
+      border: 2px solid #b89866;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+    .song-card.cleared { border-color: var(--gold); background: linear-gradient(180deg, #fffef6, #fbf0cf); }
+    .song-meta { flex: 1; min-width: 0; }
+    .song-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .song-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #2b1a0e;
+      color: var(--gold-bright);
+    }
+    .btn-play {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #cb4332, #a32c1e);
+      color: #fff8ea;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #6e1c13;
+      white-space: nowrap;
+    }
+    .btn-play:active { transform: translateY(1.5px); }
+
+    /* 게임 플레이 화면 */
+    .play-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: rgba(20, 15, 10, 0.9);
+      border-bottom: 1px solid rgba(242, 207, 112, 0.35);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hud-score { color: var(--gold-bright); font-size: 13px; }
+    .hud-move {
+      color: #fff;
+      background: rgba(182, 52, 38, 0.75);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      background: #140f0a;
+    }
+    #rhythm-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .judge-float {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      pointer-events: none;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .judge-float.show { opacity: 1; transform: translate(-50%, -58%) scale(1.08); }
+
+    /* 하단 4키 터치 패드 */
+    .pad-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #2b1a0e, #1a1008);
+      border-top: 2px solid var(--gold);
+    }
+    .pad-btn {
+      height: 64px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #140f0a;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+    }
+    .pad-btn[data-lane="0"] { background: linear-gradient(180deg, #74c0fc, #339af0); }
+    .pad-btn[data-lane="1"] { background: linear-gradient(180deg, #ffe066, #fcc419); }
+    .pad-btn[data-lane="2"] { background: linear-gradient(180deg, #ff8787, #fa5252); }
+    .pad-btn[data-lane="3"] { background: linear-gradient(180deg, #8ce99a, #40c057); }
+    .pad-btn.active {
+      transform: translateY(3px) scale(0.96);
+      filter: brightness(1.25);
+    }
+    .pad-key { font-size: 9.5px; opacity: 0.78; }
+
+    /* 결과 모달 */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--hanji);
+      color: var(--ink);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .result-rank {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--cinnabar);
+      line-height: 1;
+      margin: 6px 0;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 12px 0;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .result-cell {
+      background: #efe2c6;
+      border: 1px solid #cdb38a;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .reward-box {
+      background: #fff4d6;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-actions button { flex: 1; }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 21, 12, 0.96);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-studio">TKD STUDIO</span>
+        <span class="brand-title">품새 리듬 마스터</span>
+      </div>
+      <div class="sync-pills">
+        <div class="pill">🔥 <span id="pill-sp">0</span></div>
+        <div class="pill">💰 <span id="pill-gold">0</span></div>
+        <button class="btn-small" id="btn-home" style="display:none;">목록</button>
+      </div>
+    </header>
+
+    <!-- 1. 품새 선택 화면 -->
+    <section class="screen active" id="screen-select">
+      <div class="select-scroll">
+        <div class="profile-card">
+          <div class="profile-info">
+            <strong id="dojang-link-status">🔗 태권도장 키우기 연동됨</strong><br />
+            <span id="dojang-summary">시즌 0pt · 최고 0곡 클리어</span>
+          </div>
+          <button class="btn-small" id="btn-refresh-save">새로고침</button>
+        </div>
+        <div id="song-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. 플레이 화면 -->
+    <section class="screen" id="screen-play">
+      <div class="play-hud">
+        <div>
+          <span id="hud-song-name">태극 1장</span> ·
+          <span class="hud-score" id="hud-score">0</span>
+        </div>
+        <div class="hud-move" id="hud-move">준비!</div>
+        <div>콤보 <span id="hud-combo" style="color:#f2cf70;">0</span></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="rhythm-canvas"></canvas>
+        <div class="judge-float" id="judge-float">PERFECT</div>
+      </div>
+      <div class="pad-bar">
+        <button class="pad-btn" data-lane="0"><span>막기</span><span class="pad-key">A / ←</span></button>
+        <button class="pad-btn" data-lane="1"><span>지르기</span><span class="pad-key">S / ↓</span></button>
+        <button class="pad-btn" data-lane="2"><span>발차기</span><span class="pad-key">D / ↑</span></button>
+        <button class="pad-btn" data-lane="3"><span>특수/기합</span><span class="pad-key">F / →</span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 결과 모달 -->
+  <div class="modal" id="modal-result">
+    <div class="modal-card">
+      <div style="font-size:12px;font-weight:800;color:#6c533c;" id="res-song-title">태극 1장</div>
+      <div class="result-rank" id="res-rank">S</div>
+      <div class="result-grid">
+        <div class="result-cell">점수: <span id="res-score">0</span></div>
+        <div class="result-cell">최대 콤보: <span id="res-max-combo">0</span></div>
+        <div class="result-cell">PERFECT: <span id="res-perfect">0</span></div>
+        <div class="result-cell">GREAT: <span id="res-great">0</span></div>
+        <div class="result-cell">GOOD: <span id="res-good">0</span></div>
+        <div class="result-cell">MISS: <span id="res-miss">0</span></div>
+      </div>
+      <div class="reward-box" id="res-reward">보상: 기합 +0 · 골드 +0 · 시즌 +0pt</div>
+      <div class="modal-actions">
+        <button class="btn-small" style="padding:10px;" id="btn-res-list">목록으로</button>
+        <button class="btn-play" style="padding:10px;" id="btn-res-retry">다시 도전</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 키우기 게임과 공유하는 localStorage 키
+    const DOJANG_SAVE_KEY = "taekwondo_dojang_save_v16";
+    const RHYTHM_SAVE_KEY = "tkd_studio_poomsae_rhythm_v1";
+
+    // 레인: 0=막기(A), 1=지르기(S), 2=발차기(D), 3=특수/기합(F)
+    const LANE_COLORS = ["#339af0", "#ffd43b", "#ff6b6b", "#51cf66"];
+    const LANE_LABELS = ["막기", "지르기", "발차기", "기합"];
+
+    // 태극 1장~8장 곡/동작 패턴 (각 장별 BPM·난이도·동작 흐름 반영)
+    const POOMSAE_SONGS = [
+      {
+        id: "il", num: 1, name: "태극 1장 (건 · 하늘)", bpm: 102, difficulty: "★☆☆☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/il-jang",
+        rewardBase: { sp: 180, gold: 450, pts: 20 },
+        moves: [
+          [0, "아래막기"], [1, "몸통지르기"], [0, "아래막기"], [1, "몸통지르기"],
+          [0, "아래막기"], [1, "몸통지르기"], [0, "몸통안막기"], [1, "몸통지르기"],
+          [0, "몸통안막기"], [1, "몸통지르기"], [0, "아래막기"], [1, "몸통지르기"],
+          [0, "얼굴막기"], [2, "앞차기"], [1, "몸통지르기"], [0, "얼굴막기"],
+          [2, "앞차기"], [1, "몸통지르기"], [0, "아래막기"], [3, "지르기·기합!"]
+        ]
+      },
+      {
+        id: "yi", num: 2, name: "태극 2장 (태 · 연못)", bpm: 108, difficulty: "★☆☆☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/yi-jang",
+        rewardBase: { sp: 240, gold: 600, pts: 25 },
+        moves: [
+          [0, "아래막기"], [1, "몸통지르기"], [0, "아래막기"], [1, "몸통지르기"],
+          [0, "몸통안막기"], [0, "몸통안막기"], [0, "아래막기"], [2, "앞차기"],
+          [1, "얼굴지르기"], [0, "아래막기"], [2, "앞차기"], [1, "얼굴지르기"],
+          [0, "얼굴막기"], [0, "얼굴막기"], [0, "아래막기"], [2, "앞차기"],
+          [1, "지르기"], [2, "앞차기"], [1, "지르기"], [3, "앞차기·기합!"]
+        ]
+      },
+      {
+        id: "sam", num: 3, name: "태극 3장 (리 · 불)", bpm: 114, difficulty: "★★☆☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/sam-jang",
+        rewardBase: { sp: 320, gold: 800, pts: 30 },
+        moves: [
+          [0, "아래막기"], [2, "앞차기"], [1, "두번지르기"], [0, "아래막기"],
+          [2, "앞차기"], [1, "두번지르기"], [3, "손날목치기"], [3, "손날목치기"],
+          [0, "한손날막기"], [1, "몸통지르기"], [0, "한손날막기"], [1, "몸통지르기"],
+          [0, "몸통안막기"], [0, "몸통안막기"], [0, "아래막기"], [2, "앞차기"],
+          [1, "두번지르기"], [0, "아래막기"], [1, "지르기"], [3, "지르기·기합!"]
+        ]
+      },
+      {
+        id: "sa", num: 4, name: "태극 4장 (진 · 우레)", bpm: 120, difficulty: "★★☆☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/sa-jang",
+        rewardBase: { sp: 420, gold: 1050, pts: 35 },
+        moves: [
+          [0, "손날몸통막기"], [1, "편손끝세워찌르기"], [0, "손날몸통막기"], [1, "편손끝세워찌르기"],
+          [3, "제비품목치기"], [2, "앞차기"], [1, "몸통지르기"], [2, "옆차기"],
+          [2, "옆차기"], [0, "손날몸통막기"], [0, "몸통바깥막기"], [2, "앞차기"],
+          [0, "몸통안막기"], [0, "몸통바깥막기"], [2, "앞차기"], [0, "몸통안막기"],
+          [3, "제비품목치기"], [2, "앞차기"], [3, "등주먹앞치기"], [0, "몸통막기"],
+          [1, "두번지르기"], [3, "두번지르기·기합!"]
+        ]
+      },
+      {
+        id: "o", num: 5, name: "태극 5장 (손 · 바람)", bpm: 124, difficulty: "★★★☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/o-jang",
+        rewardBase: { sp: 540, gold: 1350, pts: 45 },
+        moves: [
+          [0, "아래막기"], [3, "메주먹내려치기"], [0, "아래막기"], [3, "메주먹내려치기"],
+          [0, "몸통안막기"], [2, "앞차기"], [3, "등주먹앞치기"], [0, "몸통안막기"],
+          [2, "앞차기"], [3, "등주먹앞치기"], [3, "등주먹앞치기"], [0, "한손날막기"],
+          [3, "팔굽돌려치기"], [0, "한손날막기"], [3, "팔굽돌려치기"], [0, "아래막기"],
+          [0, "몸통안막기"], [2, "앞차기"], [3, "등주먹앞치기"], [0, "얼굴막기"],
+          [2, "옆차기"], [3, "팔굽표적치기"], [0, "아래막기"], [3, "등주먹·기합!"]
+        ]
+      },
+      {
+        id: "yuk", num: 6, name: "태극 6장 (감 · 물)", bpm: 130, difficulty: "★★★☆☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/yuk-jang",
+        rewardBase: { sp: 680, gold: 1700, pts: 55 },
+        moves: [
+          [0, "아래막기"], [2, "앞차기"], [0, "몸통바깥막기"], [0, "아래막기"],
+          [2, "앞차기"], [0, "몸통바깥막기"], [0, "한손날비틀어막기"], [2, "돌려차기"],
+          [0, "얼굴바깥막기"], [1, "몸통지르기"], [2, "앞차기"], [1, "몸통지르기"],
+          [0, "얼굴바깥막기"], [1, "몸통지르기"], [2, "앞차기"], [1, "몸통지르기"],
+          [3, "헤쳐막기·기합!"], [0, "한손날비틀어막기"], [2, "돌려차기"],
+          [0, "아래막기"], [2, "앞차기"], [0, "몸통바깥막기"], [3, "손날막기"], [1, "마무리"]
+        ]
+      },
+      {
+        id: "chil", num: 7, name: "태극 7장 (간 · 산)", bpm: 136, difficulty: "★★★★☆",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/chil-jang",
+        rewardBase: { sp: 860, gold: 2150, pts: 65 },
+        moves: [
+          [0, "손바닥거들어막기"], [2, "앞차기"], [0, "몸통안막기"], [0, "손바닥거들어막기"],
+          [2, "앞차기"], [0, "몸통안막기"], [0, "손날아래막기"], [0, "손날아래막기"],
+          [0, "바탕손거들어막기"], [3, "등주먹앞치기"], [0, "바탕손거들어막기"], [3, "등주먹앞치기"],
+          [3, "보주먹"], [0, "가위막기"], [0, "가위막기"], [0, "몸통헤쳐막기"],
+          [3, "무릎치기"], [1, "젖혀지르기"], [0, "엇걸어아래막기"], [2, "표적차기"],
+          [3, "팔굽표적치기"], [0, "한손날옆막기"], [3, "옆지르기·기합!"]
+        ]
+      },
+      {
+        id: "pal", num: 8, name: "태극 8장 (곤 · 땅)", bpm: 142, difficulty: "★★★★★",
+        wiki: "https://www.taekwondo-wiki.world/poomsae/taegeuk/pal-jang",
+        rewardBase: { sp: 1100, gold: 2800, pts: 80 },
+        moves: [
+          [0, "몸통거들어막기"], [1, "몸통지르기"], [2, "두발당성앞차기"], [0, "몸통안막기"],
+          [1, "두번지르기"], [3, "산틀·기합!"], [0, "손날아래막기"], [1, "당겨턱지르기"],
+          [0, "외산틀막기"], [1, "당겨턱지르기"], [0, "손날몸통막기"], [2, "앞차기"],
+          [1, "몸통지르기"], [0, "바탕손몸통막기"], [0, "손날몸통막기"], [2, "앞차기"],
+          [1, "몸통지르기"], [0, "바탕손몸통막기"], [0, "몸통거들어막기"], [2, "뛰어앞차기"],
+          [0, "몸통안막기"], [1, "두번지르기"], [0, "한손날막기"], [3, "팔굽치기·등주먹"],
+          [1, "마무리 지르기·기합!"]
+        ]
+      }
+    ];
+
+    // Web Audio 효과음
+    const AudioSys = (() => {
+      let ctx = null;
+      function ensure() {
+        if (!ctx) {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (C) ctx = new C();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function beat(isAccent) {
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = isAccent ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(isAccent ? 180 : 120, t);
+        osc.frequency.exponentialRampToValueAtTime(55, t + 0.09);
+        g.gain.setValueAtTime(isAccent ? 0.22 : 0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.11);
+      }
+      function hit(lane, quality) {
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime;
+        const freqs = [330, 392, 493.88, 587.33];
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = quality === "MISS" ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(quality === "MISS" ? 130 : freqs[lane], t);
+        if (quality === "PERFECT") osc.frequency.exponentialRampToValueAtTime(freqs[lane] * 1.15, t + 0.08);
+        g.gain.setValueAtTime(quality === "MISS" ? 0.1 : 0.2, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.13);
+      }
+      return { ensure, beat, hit };
+    })();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function fmt(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(Math.floor(n));
+    }
+
+    // 세이브 읽기/쓰기
+    function loadDojangSave() {
+      try {
+        const raw = localStorage.getItem(DOJANG_SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function loadRhythmSave() {
+      try {
+        const raw = localStorage.getItem(RHYTHM_SAVE_KEY);
+        return raw ? JSON.parse(raw) : { records: {} };
+      } catch { return { records: {} }; }
+    }
+
+    function saveRhythmSave(rs) {
+      try { localStorage.setItem(RHYTHM_SAVE_KEY, JSON.stringify(rs)); } catch {}
+    }
+
+    function applyRewardToDojang(spGain, goldGain, ptsGain) {
+      let ds = loadDojangSave();
+      if (!ds) {
+        // 키우기 세이브가 아직 없으면 최소 구조로 생성해 두기(나중에 키우기 접속 시 바로 연동)
+        ds = { sp: 0, gold: 0, seasonPoints: 0 };
+      }
+      ds.sp = Number(ds.sp || 0) + spGain;
+      ds.gold = Number(ds.gold || 0) + goldGain;
+      ds.seasonPoints = Number(ds.seasonPoints || 0) + ptsGain;
+      try { localStorage.setItem(DOJANG_SAVE_KEY, JSON.stringify(ds)); } catch {}
+      renderHeader();
+    }
+
+    function renderHeader() {
+      const ds = loadDojangSave() || { sp: 0, gold: 0, seasonPoints: 0 };
+      const rs = loadRhythmSave();
+      document.getElementById("pill-sp").textContent = fmt(ds.sp);
+      document.getElementById("pill-gold").textContent = fmt(ds.gold);
+      const cleared = Object.keys(rs.records || {}).length;
+      document.getElementById("dojang-summary").textContent = `시즌 ${fmt(ds.seasonPoints || 0)}pt · ${cleared}/8장 클리어`;
+    }
+
+    function renderSongList() {
+      const rs = loadRhythmSave();
+      const box = document.getElementById("song-list");
+      box.innerHTML = POOMSAE_SONGS.map(song => {
+        const rec = rs.records?.[song.id];
+        return `
+          <div class="song-card ${rec ? "cleared" : ""}">
+            <div class="song-meta">
+              <div class="song-title">
+                ${rec ? `<span class="rank-badge">${rec.rank}</span>` : ""}
+                ${song.name}
+              </div>
+              <div class="song-sub">
+                ${song.difficulty} · ${song.bpm} BPM · ${song.moves.length}동작
+                ${rec ? ` · 최고 ${fmt(rec.score)}점` : ""}
+              </div>
+            </div>
+            <button class="btn-play" data-play="${song.id}">도전</button>
+          </div>
+        `;
+      }).join("");
+      box.querySelectorAll("[data-play]").forEach(btn => {
+        btn.onclick = () => startGame(btn.dataset.play);
+      });
+    }
+
+    // 게임 엔진 변수
+    const canvas = document.getElementById("rhythm-canvas");
+    const ctx = canvas.getContext("2d");
+    let currentSong = null;
+    let notes = [];
+    let rafId = null;
+    let startTime = 0;
+    let lastBeatIdx = -1;
+    let playing = false;
+    let score = 0, combo = 0, maxCombo = 0;
+    let stats = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
+    let hitFlash = [0, 0, 0, 0];
+    const NOTE_TRAVEL_MS = 1850; // 노트가 위에서 판정선까지 내려오는 시간
+
+    function resizeCanvas() {
+      const wrap = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(wrap.clientWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(wrap.clientHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("btn-home").style.display = id === "screen-play" ? "inline-block" : "none";
+      if (id === "screen-play") resizeCanvas();
+    }
+
+    function startGame(songId) {
+      AudioSys.ensure();
+      currentSong = POOMSAE_SONGS.find(s => s.id === songId);
+      if (!currentSong) return;
+
+      const beatMs = 60000 / currentSong.bpm;
+      const leadIn = 2000;
+      notes = currentSong.moves.map(([lane, moveName], idx) => ({
+        lane,
+        moveName,
+        targetTime: leadIn + idx * beatMs,
+        judged: false
+      }));
+
+      score = 0; combo = 0; maxCombo = 0;
+      stats = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
+      hitFlash = [0, 0, 0, 0];
+      lastBeatIdx = -1;
+      playing = true;
+
+      document.getElementById("hud-song-name").textContent = currentSong.name.split(" (")[0];
+      document.getElementById("hud-score").textContent = "0";
+      document.getElementById("hud-combo").textContent = "0";
+      document.getElementById("hud-move").textContent = "준비!";
+
+      showScreen("screen-play");
+      startTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function showJudge(text, color) {
+      const el = document.getElementById("judge-float");
+      el.textContent = text;
+      el.style.color = color;
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
+      clearTimeout(showJudge._t);
+      showJudge._t = setTimeout(() => el.classList.remove("show"), 320);
+    }
+
+    function judgeLane(lane) {
+      if (!playing) return;
+      const now = performance.now() - startTime;
+      hitFlash[lane] = 1;
+
+      // 해당 레인에서 가장 가까운 미판정 노트 찾기
+      let target = null, bestDiff = Infinity;
+      for (const n of notes) {
+        if (n.judged || n.lane !== lane) continue;
+        const diff = Math.abs(n.targetTime - now);
+        if (diff < bestDiff) { bestDiff = diff; target = n; }
+      }
+
+      if (!target || bestDiff > 240) {
+        AudioSys.hit(lane, "MISS");
+        return;
+      }
+
+      target.judged = true;
+      document.getElementById("hud-move").textContent = target.moveName;
+
+      if (bestDiff <= 75) {
+        stats.PERFECT++; combo++; score += 1000 + combo * 25;
+        showJudge("PERFECT", "#ffe066"); AudioSys.hit(lane, "PERFECT");
+      } else if (bestDiff <= 145) {
+        stats.GREAT++; combo++; score += 700 + combo * 15;
+        showJudge("GREAT", "#74c0fc"); AudioSys.hit(lane, "GREAT");
+      } else {
+        stats.GOOD++; combo++; score += 350;
+        showJudge("GOOD", "#8ce99a"); AudioSys.hit(lane, "GOOD");
+      }
+      if (combo > maxCombo) maxCombo = combo;
+      document.getElementById("hud-score").textContent = fmt(score);
+      document.getElementById("hud-combo").textContent = String(combo);
+    }
+
+    function finishGame() {
+      playing = false;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const total = notes.length;
+      const acc = (stats.PERFECT + stats.GREAT * 0.7 + stats.GOOD * 0.4) / Math.max(1, total);
+      let rank = "C", mult = 0.6;
+      if (acc >= 0.92 && stats.MISS === 0) { rank = "S"; mult = 1.5; }
+      else if (acc >= 0.8) { rank = "A"; mult = 1.2; }
+      else if (acc >= 0.65) { rank = "B"; mult = 1.0; }
+
+      const spGain = Math.round(currentSong.rewardBase.sp * mult);
+      const goldGain = Math.round(currentSong.rewardBase.gold * mult);
+      const ptsGain = Math.round(currentSong.rewardBase.pts * mult);
+
+      applyRewardToDojang(spGain, goldGain, ptsGain);
+
+      const rs = loadRhythmSave();
+      const prev = rs.records[currentSong.id];
+      if (!prev || score > prev.score) {
+        rs.records[currentSong.id] = { rank, score, maxCombo };
+        saveRhythmSave(rs);
+      }
+
+      document.getElementById("res-song-title").textContent = currentSong.name;
+      document.getElementById("res-rank").textContent = rank;
+      document.getElementById("res-score").textContent = fmt(score);
+      document.getElementById("res-max-combo").textContent = String(maxCombo);
+      document.getElementById("res-perfect").textContent = String(stats.PERFECT);
+      document.getElementById("res-great").textContent = String(stats.GREAT);
+      document.getElementById("res-good").textContent = String(stats.GOOD);
+      document.getElementById("res-miss").textContent = String(stats.MISS);
+      document.getElementById("res-reward").textContent =
+        `키우기 보상 지급: 기합 +${fmt(spGain)} · 골드 +${fmt(goldGain)} · 시즌 +${ptsGain}pt`;
+
+      document.getElementById("modal-result").classList.add("show");
+      showToast(`🎉 ${rank}랭크! 키우기 도장으로 보상이 지급되었습니다.`);
+    }
+
+    function loop() {
+      if (!playing) return;
+      const now = performance.now() - startTime;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const laneW = w / 4;
+      const judgeY = h - 46;
+
+      // 메트로놈 박자음
+      const beatMs = 60000 / currentSong.bpm;
+      const beatIdx = Math.floor(now / beatMs);
+      if (beatIdx > lastBeatIdx && beatIdx >= 0) {
+        lastBeatIdx = beatIdx;
+        AudioSys.beat(beatIdx % 4 === 0);
+      }
+
+      // 배경 클리어
+      ctx.fillStyle = "#18110b";
+      ctx.fillRect(0, 0, w, h);
+
+      // 레인 구분선 & 히트 플래시
+      for (let i = 0; i < 4; i++) {
+        if (hitFlash[i] > 0) {
+          ctx.fillStyle = `rgba(242, 207, 112, ${hitFlash[i] * 0.25})`;
+          ctx.fillRect(i * laneW, 0, laneW, h);
+          hitFlash[i] = Math.max(0, hitFlash[i] - 0.12);
+        }
+        ctx.strokeStyle = "rgba(255, 240, 200, 0.12)";
+        ctx.beginPath();
+        ctx.moveTo(i * laneW, 0);
+        ctx.lineTo(i * laneW, h);
+        ctx.stroke();
+      }
+
+      // 판정선
+      ctx.fillStyle = "rgba(201, 150, 43, 0.35)";
+      ctx.fillRect(0, judgeY - 8, w, 16);
+      ctx.strokeStyle = "#f2cf70";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, judgeY);
+      ctx.lineTo(w, judgeY);
+      ctx.stroke();
+
+      // 노트 그리기 및 MISS 판정
+      let allJudged = true;
+      for (const n of notes) {
+        if (n.judged) continue;
+        allJudged = false;
+        const dt = n.targetTime - now;
+        if (dt < -240) {
+          n.judged = true;
+          stats.MISS++;
+          combo = 0;
+          document.getElementById("hud-combo").textContent = "0";
+          showJudge("MISS", "#ff6b6b");
+          continue;
+        }
+        if (dt > NOTE_TRAVEL_MS) continue;
+
+        const progress = 1 - dt / NOTE_TRAVEL_MS;
+        const y = progress * judgeY;
+        const x = n.lane * laneW + 8;
+        const nw = laneW - 16;
+
+        ctx.fillStyle = LANE_COLORS[n.lane];
+        ctx.beginPath();
+        ctx.roundRect(x, y - 14, nw, 28, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#140f0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#140f0a";
+        ctx.font = "900 10px Malgun Gothic, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(n.moveName.slice(0, 5), x + nw / 2, y);
+      }
+
+      if (allJudged) {
+        finishGame();
+        return;
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // 입력 이벤트 (터치/마우스 & 키보드)
+    document.querySelectorAll(".pad-btn").forEach(btn => {
+      const lane = Number(btn.dataset.lane);
+      const trigger = (e) => {
+        e.preventDefault();
+        btn.classList.add("active");
+        setTimeout(() => btn.classList.remove("active"), 90);
+        judgeLane(lane);
+      };
+      btn.addEventListener("pointerdown", trigger);
+    });
+
+    const KEY_MAP = {
+      KeyA: 0, ArrowLeft: 0,
+      KeyS: 1, ArrowDown: 1,
+      KeyD: 2, ArrowUp: 2,
+      KeyF: 3, ArrowRight: 3
+    };
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      const lane = KEY_MAP[e.code];
+      if (lane === undefined) return;
+      const btn = document.querySelector(`.pad-btn[data-lane="${lane}"]`);
+      if (btn) {
+        btn.classList.add("active");
+        setTimeout(() => btn.classList.remove("active"), 90);
+      }
+      judgeLane(lane);
+    });
+
+    // 버튼 연결
+    document.getElementById("btn-home").onclick = () => {
+      playing = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      renderHeader();
+      renderSongList();
+      showScreen("screen-select");
+    };
+    document.getElementById("btn-refresh-save").onclick = () => {
+      renderHeader();
+      renderSongList();
+      showToast("키우기 세이브 연동 새로고침 완료!");
+    };
+    document.getElementById("btn-res-list").onclick = () => {
+      document.getElementById("modal-result").classList.remove("show");
+      renderHeader();
+      renderSongList();
+      showScreen("screen-select");
+    };
+    document.getElementById("btn-res-retry").onclick = () => {
+      document.getElementById("modal-result").classList.remove("show");
+      if (currentSong) startGame(currentSong.id);
+    };
+
+    window.addEventListener("resize", () => {
+      if (playing) resizeCanvas();
+    });
+
+    renderHeader();
+    renderSongList();
+  </script>
+</body>
+</html>
