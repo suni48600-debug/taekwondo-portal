@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>겨루기 1:1 · TKD 스튜디오 v6 (2단계 온라인)</title>
+  <style>
+    :root {
+      --bg: #140e09;
+      --panel: #22160e;
+      --card: #2c1d13;
+      --gold: #f2cf70;
+      --gold-deep: #c9962b;
+      --cinnabar: #c93828;
+      --text: #fff6e3;
+      --muted: #cbb89d;
+      --border: rgba(242, 207, 112, 0.34);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #3a2213 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    .app { max-width: 450px; min-height: 100dvh; margin: 0 auto; padding: 10px 10px 18px; display: flex; flex-direction: column; gap: 9px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: var(--panel); border: 1.5px solid var(--gold-deep); border-radius: 12px; }
+    .brand { font-size: 13.5px; font-weight: 900; color: var(--gold); }
+    .top-actions { display: flex; align-items: center; gap: 5px; }
+    .icon-btn { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--gold); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .sub-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(201, 56, 40, 0.25); border: 1px solid var(--gold); color: #fff3bf; }
+    .view { display: none; flex-direction: column; gap: 9px; }
+    .view.active { display: flex; }
+
+    .lobby-hero { background: linear-gradient(180deg, #321d12 0%, #1b110b 100%); border: 2px solid var(--gold-deep); border-radius: 14px; padding: 12px; text-align: center; }
+    .lobby-hero h1 { margin: 0 0 3px; font-size: 19px; font-weight: 900; color: var(--gold); }
+    .lobby-hero p { margin: 0; font-size: 10.5px; color: var(--muted); }
+    .gold-bar { margin-top: 7px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 11px; font-weight: 900; color: #ffd43b; }
+    .xp-wrap { margin-top: 8px; text-align: left; }
+    .xp-meta { display: flex; justify-content: space-between; font-size: 10px; color: #ebd9be; font-weight: 800; margin-bottom: 3px; }
+    .xp-bar-bg { height: 8px; border-radius: 999px; background: rgba(0,0,0,0.45); border: 1px solid rgba(242,207,112,0.35); overflow: hidden; }
+    .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #339af0, #69db7c); transition: width 0.25s ease; }
+
+    .section-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; }
+    .section-title { font-size: 11.5px; font-weight: 900; color: var(--gold); margin: 0 0 7px; display: flex; justify-content: space-between; align-items: center; }
+    .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chip-btn { background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px; color: var(--text); text-align: left; cursor: pointer; }
+    .chip-btn.active { border-color: var(--gold); background: rgba(242,207,112,0.14); box-shadow: 0 0 10px rgba(242,207,112,0.2); }
+    .chip-btn strong { display: block; font-size: 11px; color: var(--gold); }
+    .chip-btn span { font-size: 9.5px; color: var(--muted); }
+    .start-btn { width: 100%; padding: 12px; border: 2px solid #fff3bf; border-radius: 12px; background: linear-gradient(180deg, #e03131, #8c1d18); color: #fff8ea; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .btn-row { display: flex; gap: 6px; }
+    .btn-sub { flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid var(--gold-deep); background: var(--card); color: var(--gold); font-size: 11px; font-weight: 900; cursor: pointer; }
+    .btn-sm { padding: 5px 9px; border: none; border-radius: 7px; background: var(--gold-deep); color: #1f140c; font-size: 10px; font-weight: 900; cursor: pointer; }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .input-field { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border); background: #140e09; color: var(--text); font-size: 13px; font-weight: 800; outline: none; }
+    .input-field:focus { border-color: var(--gold); }
+    .code-box { margin: 8px 0; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.45); border: 1.5px dashed var(--gold); text-align: center; }
+    .code-val { font-size: 26px; font-weight: 900; letter-spacing: 5px; color: #ffd43b; }
+    .status-pill { font-size: 10.5px; font-weight: 800; color: #69db7c; margin-top: 4px; }
+    .status-pill.warn { color: #ffd43b; }
+    .status-pill.err { color: #ff8787; }
+
+    .equip-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .equip-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #170f0a; border: 1px solid var(--border); border-radius: 9px; padding: 8px; }
+    .equip-item.equipped { border-color: var(--gold); background: rgba(242,207,112,0.1); }
+    .equip-info strong { display: block; font-size: 11.5px; color: var(--text); }
+    .equip-info span { font-size: 9.5px; color: var(--muted); }
+    .rarity-common { color: #ced4da !important; }
+    .rarity-rare { color: #74c0fc !important; }
+    .rarity-epic { color: #d0bfff !important; }
+    .rarity-legend { color: #ffd43b !important; }
+    .gacha-box { background: linear-gradient(180deg, #321d12 0%, #1b110b 100%); border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px; text-align: center; }
+    .active-skill-card { margin-top: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--gold-deep); border-radius: 10px; padding: 9px; text-align: left; }
+    .active-skill-card strong { display: block; font-size: 12.5px; }
+    .active-skill-card span { font-size: 10.5px; color: var(--muted); }
+    .gacha-result { min-height: 44px; margin: 8px 0; padding: 8px; border-radius: 8px; background: rgba(0,0,0,0.35); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1.35; }
+    .rate-text { font-size: 9.5px; color: var(--muted); margin-top: 6px; }
+    .filter-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 7px; }
+    .filter-btn { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 9.5px; font-weight: 800; cursor: pointer; }
+    .filter-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(242,207,112,0.14); }
+
+    .arena { border: 2px solid var(--gold-deep); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+    .arena.theme-dojang { background: linear-gradient(180deg, #4b2d18 0%, #24150c 100%); }
+    .arena.theme-outdoor { background: linear-gradient(180deg, #2b4c6f 0%, #1c3124 62%, #131d17 100%); }
+    .arena.theme-night { background: linear-gradient(180deg, #1b1738 0%, #0e0c1f 100%); border-color: #ffd43b; }
+    .arena.theme-palace { background: linear-gradient(180deg, #5e1d1d 0%, #2d1414 55%, #170d0d 100%); border-color: #f2cf70; }
+    .arena-badge { font-size: 9.5px; font-weight: 800; color: #fff3bf; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; align-self: center; border: 1px solid rgba(255,243,191,0.3); }
+
+    .fighter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fighter-name { font-size: 12.5px; font-weight: 900; }
+    .fighter-tag { font-size: 9.5px; color: var(--muted); }
+    .hp-bar-wrap { flex: 1; height: 12px; background: #120b07; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+    .hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #e03131, #ff922b); transition: width 0.25s ease; }
+    .hp-bar.me { background: linear-gradient(90deg, #2f9e44, #69db7c); }
+    .ki-row { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--gold); font-weight: 800; }
+    .ki-pips { display: flex; gap: 4px; }
+    .ki-pip { width: 18px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid var(--gold-deep); }
+    .ki-pip.on { background: var(--gold); box-shadow: 0 0 8px rgba(242,207,112,0.7); }
+
+    .center-stage { background: rgba(0,0,0,0.36); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; min-height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; position: relative; overflow: hidden; }
+    .duel-avatars { width: 100%; display: flex; align-items: center; justify-content: space-around; font-size: 32px; line-height: 1; padding: 2px 0; }
+    .avatar { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; transition: transform 0.2s ease; }
+    .avatar-label { font-size: 9px; color: var(--muted); font-weight: 800; }
+    .vs-badge { font-size: 11px; font-weight: 900; color: var(--gold); background: rgba(201,56,40,0.35); border: 1px solid var(--gold-deep); padding: 2px 7px; border-radius: 999px; }
+
+    @keyframes kickMe { 0%{transform:translateX(0) rotate(0)} 45%{transform:translateX(26px) rotate(-14deg) scale(1.12)} 100%{transform:translateX(0) rotate(0)} }
+    @keyframes kickEnemy { 0%{transform:translateX(0) rotate(0)} 45%{transform:translateX(-26px) rotate(14deg) scale(1.12)} 100%{transform:translateX(0) rotate(0)} }
+    @keyframes hitShake { 0%,100%{transform:translateX(0);filter:brightness(1)} 25%{transform:translateX(-6px);filter:brightness(1.8)} 50%{transform:translateX(6px);filter:brightness(0.7)} 75%{transform:translateX(-4px);filter:brightness(1.6)} }
+    @keyframes guardPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12);filter:drop-shadow(0 0 8px #74c0fc)} }
+    @keyframes kiAura { 0%,100%{transform:scale(1)} 50%{transform:scale(1.16);filter:drop-shadow(0 0 12px #ffd43b)} }
+    @keyframes ultSpin { 0%{transform:translateX(0) scale(1) rotate(0)} 50%{transform:translateX(18px) scale(1.28) rotate(360deg);filter:drop-shadow(0 0 14px #ff6b6b)} 100%{transform:translateX(0) scale(1) rotate(360deg)} }
+    @keyframes stageShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,2px)} 40%{transform:translate(5px,-2px)} 60%{transform:translate(-4px,-2px)} 80%{transform:translate(4px,2px)} }
+    .anim-kick-me { animation: kickMe 0.36s ease; }
+    .anim-kick-enemy { animation: kickEnemy 0.36s ease; }
+    .anim-hit { animation: hitShake 0.36s ease; }
+    .anim-guard { animation: guardPulse 0.42s ease; }
+    .anim-ki { animation: kiAura 0.48s ease; }
+    .anim-ult { animation: ultSpin 0.55s ease; }
+    .stage-shake { animation: stageShake 0.32s ease; }
+
+    .float-dmg { position: absolute; top: 10px; font-size: 16px; font-weight: 900; color: #ff8787; text-shadow: 0 2px 6px #000; pointer-events: none; animation: floatUp 0.65s ease forwards; }
+    .float-dmg.left { left: 18%; }
+    .float-dmg.right { right: 18%; color: #ffd43b; }
+    @keyframes floatUp { 0%{opacity:1;transform:translateY(8px) scale(1)} 100%{opacity:0;transform:translateY(-22px) scale(1.18)} }
+
+    .timer-badge { font-size: 11px; font-weight: 900; color: #ffd43b; background: rgba(0,0,0,0.45); padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255,212,59,0.45); }
+    .clash-text { font-size: 14px; font-weight: 900; color: #fff; }
+    .clash-sub { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+
+    .item-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .use-item-btn { padding: 7px 6px; border-radius: 10px; border: 1px solid rgba(105,219,124,0.45); background: rgba(47,158,68,0.16); color: #e6fcf5; font-size: 10px; font-weight: 900; cursor: pointer; line-height: 1.25; }
+    .use-item-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .moves-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .move-btn { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+    .move-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .move-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .move-title { font-size: 12.5px; font-weight: 900; color: var(--gold); }
+    .move-desc { font-size: 10px; color: var(--muted); }
+    .ult-btn { width: 100%; padding: 10px; border-radius: 12px; border: 2px solid #fff3bf; background: linear-gradient(180deg, #e03131, #8c1d18); color: #fff8ea; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .ult-btn:disabled { opacity: 0.35; border-color: transparent; cursor: not-allowed; }
+    .panel { background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: var(--gold); }
+    .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto; font-size: 10.5px; }
+    .log-item { background: #170f0a; border-radius: 7px; padding: 5px 8px; color: #ebd9be; border-left: 3px solid var(--gold-deep); }
+    .result-banner { display: none; background: rgba(242,207,112,0.14); border: 1.5px solid var(--gold); border-radius: 12px; padding: 11px; text-align: center; }
+    .result-banner.open { display: block; }
+    .result-title { font-size: 16px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+    .result-reward { font-size: 11px; color: #fff; margin-bottom: 8px; }
+    .row-actions { display: flex; gap: 6px; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🥋 겨루기 1:1 · v6</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-bgm" type="button">🎵 BGM</button>
+        <button class="icon-btn" id="btn-sfx" type="button">🔊 SFX</button>
+        <span class="sub-pill" id="record-pill">0승 0패</span>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <section class="view active" id="view-lobby">
+      <div class="lobby-hero">
+        <h1>겨루기 대기실</h1>
+        <p>독립 골드 · 경험치 · 경기 아이템 · 온라인 방 코드 대전(2단계)</p>
+        <div class="gold-bar">
+          <span id="lobby-gold">🪙 겨루기 골드 0</span>
+          <span>·</span>
+          <span id="lobby-level">Lv.1</span>
+          <span>·</span>
+          <span id="lobby-equip-summary">기본 흰 도복 · 흰띠</span>
+        </div>
+        <div class="xp-wrap">
+          <div class="xp-meta"><span id="xp-label">EXP 0 / 100</span><span id="xp-bonus-label">레벨 보너스 HP +0</span></div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar"></div></div>
+        </div>
+        <div class="gold-bar" style="margin-top:5px;font-size:10.5px;">
+          <span id="lobby-skill-badge">✨ 특기: 없음</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-sub" id="btn-open-equip" type="button">🎽 장비·아이템</button>
+        <button class="btn-sub" id="btn-open-gacha" type="button">🎰 특기 교체 뽑기</button>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>🏟️ 구장 선택</span><span style="font-size:10px;color:var(--muted);">4개 경기장</span></div>
+        <div class="chip-grid" id="arena-grid">
+          <button class="chip-btn active" data-arena="dojang" type="button"><strong>전통 목재 도장</strong><span>따뜻한 편백나무 실내</span></button>
+          <button class="chip-btn" data-arena="outdoor" type="button"><strong>야외 공원 특설무대</strong><span>푸른 하늘과 잔디</span></button>
+          <button class="chip-btn" data-arena="night" type="button"><strong>야간 챔피언십 링</strong><span>네온 조명 결승전</span></button>
+          <button class="chip-btn" data-arena="palace" type="button"><strong>궁궐 청룡 연무장</strong><span>붉은 기와 황실 대전</span></button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>🎯 AI 연습 상대</span></div>
+        <div class="chip-grid" id="diff-grid">
+          <button class="chip-btn active" data-diff="normal" type="button"><strong>사범 AI · 이도현</strong><span>기본 균형형 (보통)</span></button>
+          <button class="chip-btn" data-diff="hard" type="button"><strong>관장 AI · 강태산</strong><span>심리전·필살기 강함 (1.5배 보상)</span></button>
+        </div>
+      </div>
+
+      <button class="start-btn" id="btn-enter-battle" type="button">⚔️ AI 겨루기 입장하기</button>
+      <button class="btn-sub" id="btn-open-online" type="button" style="border-color:#69db7c;color:#e6fcf5;background:rgba(47,158,68,0.18);">🌐 온라인 방 코드 대전 (2단계 · 친구랑 1:1)</button>
+    </section>
+
+    <!-- ONLINE LOBBY VIEW -->
+    <section class="view" id="view-online">
+      <div class="section-card">
+        <div class="section-title">
+          <span>🌐 온라인 1:1 방 코드 매칭</span>
+          <button class="btn-sm" data-nav="lobby" type="button">로비</button>
+        </div>
+        <p style="margin:0 0 8px;font-size:10.5px;color:var(--muted);line-height:1.4;">
+          친구와 같은 6자리 방 코드를 사용하면 <b>동시에 턴을 선택해 실시간으로 대결</b>합니다.
+        </p>
+        <div style="margin-bottom:8px;">
+          <label style="font-size:10px;color:var(--gold);font-weight:800;">내 닉네임</label>
+          <input class="input-field" id="online-nick-input" maxlength="16" placeholder="닉네임 입력" />
+        </div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn-sub" id="btn-create-room" type="button" style="border-color:var(--gold);">🏠 방 만들기</button>
+        </div>
+        <div class="code-box" id="created-room-box" style="display:none;">
+          <div style="font-size:10px;color:var(--muted);">친구에게 아래 6자리 코드를 알려주세요</div>
+          <div class="code-val" id="created-room-code">000000</div>
+          <button class="btn-sm" id="btn-copy-code" type="button" style="margin-top:4px;">코드 복사</button>
+          <div class="status-pill warn" id="host-wait-status">상대방 입장 대기 중...</div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:9px;margin-top:6px;">
+          <label style="font-size:10px;color:var(--gold);font-weight:800;">방 코드로 입장하기</label>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input class="input-field" id="join-code-input" maxlength="6" placeholder="예: 482910" style="text-align:center;letter-spacing:3px;" />
+            <button class="btn-sm" id="btn-join-room" type="button" style="min-width:74px;">입장</button>
+          </div>
+          <div class="status-pill" id="online-status"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>⚙️ 온라인 연결 상태</span></div>
+        <div style="font-size:10.5px;color:var(--muted);line-height:1.45;" id="conn-mode-info">
+          연결 확인 중...
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPMENT & ITEMS VIEW -->
+    <section class="view" id="view-equip">
+      <div class="section-card">
+        <div class="section-title">
+          <span>🧪 경기 사용 아이템 상점</span>
+          <button class="btn-sm" data-nav="lobby" type="button">로비</button>
+        </div>
+        <div class="equip-list" id="item-shop-list"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title"><span>🎽 도복 선택</span></div>
+        <div class="equip-list" id="dobok-list"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title"><span>🥋 띠 선택</span></div>
+        <div class="equip-list" id="belt-list"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title"><span>✨ 현재 장착 특기 (1슬롯 교체형)</span></div>
+        <div class="active-skill-card" id="equip-skill-card"></div>
+      </div>
+    </section>
+
+    <!-- GACHA VIEW -->
+    <section class="view" id="view-gacha">
+      <div class="gacha-box">
+        <div class="section-title" style="justify-content:center;gap:12px;">
+          <span>🎰 특기 교체 뽑기</span>
+          <button class="btn-sm" data-nav="lobby" type="button">로비</button>
+        </div>
+        <div style="font-size:12px;color:#ffd43b;font-weight:900;" id="gacha-gold">보유 겨루기 골드: 0</div>
+        <div class="active-skill-card" id="gacha-current-skill"></div>
+        <div class="gacha-result" id="gacha-result">뽑기를 누르면 기존 특기가 초기화되고 새 특기로 교체됩니다!</div>
+        <div class="btn-row">
+          <button class="btn-sub" id="btn-pull-1" type="button">교체 뽑기 (250G)</button>
+          <button class="btn-sub" id="btn-pull-3" type="button" style="border-color:var(--gold);color:#fff3bf;">3연속 교체 (650G · 마지막 확정)</button>
+        </div>
+        <div class="rate-text">등급별 확률: 일반 50% · 희귀 30% · 영웅 15% · 전설 5% (각 4종, 총 16종)</div>
+      </div>
+      <div class="section-card">
+        <div class="section-title"><span>📜 전체 특기 풀 (16종)</span></div>
+        <div class="filter-row" id="rarity-filters">
+          <button class="filter-btn active" data-rarity="all" type="button">전체</button>
+          <button class="filter-btn" data-rarity="common" type="button">일반</button>
+          <button class="filter-btn" data-rarity="rare" type="button">희귀</button>
+          <button class="filter-btn" data-rarity="epic" type="button">영웅</button>
+          <button class="filter-btn" data-rarity="legend" type="button">전설</button>
+        </div>
+        <div class="equip-list" id="gacha-pool-list"></div>
+      </div>
+    </section>
+
+    <!-- BATTLE VIEW -->
+    <section class="view" id="view-battle">
+      <section class="arena theme-dojang" id="arena-box">
+        <div class="arena-badge" id="arena-badge">전통 목재 도장</div>
+        <div>
+          <div class="fighter-row">
+            <div>
+              <div class="fighter-name" id="enemy-name">사범 AI · 이도현</div>
+              <div class="fighter-tag" id="enemy-move-badge">대기 중</div>
+            </div>
+            <div class="hp-bar-wrap"><div class="hp-bar" id="enemy-hp-bar"></div></div>
+            <strong id="enemy-hp-text" style="font-size:11.5px;min-width:34px;text-align:right;">100</strong>
+          </div>
+          <div class="ki-row" style="margin-top:4px;"><span>상대 기합 (KI)</span><div class="ki-pips" id="enemy-ki-pips"></div></div>
+        </div>
+
+        <div class="center-stage" id="center-stage">
+          <span class="timer-badge" id="turn-badge">TURN 1 · 10초</span>
+          <div class="duel-avatars">
+            <div class="avatar" id="avatar-me"><span>🥋</span><span class="avatar-label" id="av-my-label">관원</span></div>
+            <span class="vs-badge">VS</span>
+            <div class="avatar" id="avatar-enemy"><span>🥷</span><span class="avatar-label" id="av-enemy-label">AI</span></div>
+          </div>
+          <div class="clash-text" id="clash-text">기술을 선택하세요!</div>
+          <div class="clash-sub" id="clash-sub">발차기 > 기합 · 반격 > 발차기 · 막기 = 안정 수급</div>
+        </div>
+
+        <div>
+          <div class="fighter-row">
+            <div>
+              <div class="fighter-name" id="my-name">관원</div>
+              <div class="fighter-tag" id="my-move-badge">선택 전</div>
+            </div>
+            <div class="hp-bar-wrap"><div class="hp-bar me" id="my-hp-bar"></div></div>
+            <strong id="my-hp-text" style="font-size:11.5px;min-width:34px;text-align:right;">100</strong>
+          </div>
+          <div class="ki-row" style="margin-top:4px;"><span>내 기합 (KI)</span><div class="ki-pips" id="my-ki-pips"></div></div>
+        </div>
+      </section>
+
+      <div class="item-bar">
+        <button class="use-item-btn" id="btn-use-potion" type="button">🧪 회복 물약 (0)<br/><span style="font-weight:400;">HP +30</span></button>
+        <button class="use-item-btn" id="btn-use-ki" type="button">⚡ 기합 환약 (0)<br/><span style="font-weight:400;">KI +2</span></button>
+        <button class="use-item-btn" id="btn-use-focus" type="button">🎯 집중 부적 (0)<br/><span style="font-weight:400;">다음타 +12</span></button>
+      </div>
+
+      <div class="result-banner" id="result-banner">
+        <div class="result-title" id="result-title">승리!</div>
+        <div class="result-reward" id="result-reward">겨루기 골드 · 경험치 지급 완료</div>
+        <div class="row-actions">
+          <button class="btn-sm" id="btn-rematch" type="button">재대결</button>
+          <button class="btn-sm" data-nav="lobby" type="button" style="background:#5c4532;color:#fff;">로비로</button>
+        </div>
+      </div>
+
+      <div class="moves-grid">
+        <button class="move-btn" data-move="kick" type="button"><span class="move-title">🦵 발차기 (공격)</span><span class="move-desc">기합 상대로 25 피해 · 막기 시 8</span></button>
+        <button class="move-btn" data-move="guard" type="button"><span class="move-title">🛡️ 막기 (방어)</span><span class="move-desc">발차기 경감 · KI +1 회복</span></button>
+        <button class="move-btn" data-move="counter" type="button"><span class="move-title">⚡ 반격 (카운터)</span><span class="move-desc">상대 발차기 시 25 역피해</span></button>
+        <button class="move-btn" data-move="ki" type="button"><span class="move-title">🔥 기합 (게이지)</span><span class="move-desc">KI +1 회복 · 발차기에 취약</span></button>
+      </div>
+
+      <button class="ult-btn" id="btn-ult" type="button" disabled>🌪️ 필살기: 회전 뒤후려차기 (KI 3 · 막기 관통 35 피해)</button>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span>📜 겨루기 로그</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-sm" data-nav="lobby" type="button" style="background:#5c4532;color:#fff;">로비</button>
+            <button class="btn-sm" id="btn-reset-match" type="button">나가기</button>
+          </div>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- Firebase Compat (선택 연동: 설정 시 자동 온라인) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // [선택] Firebase 프로젝트가 있다면 아래 값을 채우면 실제 인터넷 방 코드 대전으로 자동 전환됩니다.
+    // 비워두면 같은 브라우저의 두 탭 간 실시간 동기화(BroadcastChannel + localStorage)로 테스트할 수 있습니다.
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: ""
+    };
+
+    const BATTLE_WALLET_KEY = "tkd_battle_wallet_v1";
+    const BATTLE_PROG_KEY = "tkd_battle_prog_v1";
+    const BATTLE_GEAR_KEY = "tkd_battle_gear_v2";
+    const BATTLE_STAT_KEY = "tkd_battle_mvp_stat_v1";
+    const NICK_KEY = "tae_online_nick_v16";
+
+    const ARENA_NAMES = { dojang: "전통 목재 도장", outdoor: "야외 공원 특설무대", night: "야간 챔피언십 링", palace: "궁궐 청룡 연무장" };
+    const MOVE_LABEL = { kick: "발차기", guard: "막기", counter: "반격", ki: "기합", ult: "회전 뒤후려차기" };
+    const RARITY_LABEL = { common: "일반", rare: "희귀", epic: "영웅", legend: "전설" };
+
+    const BATTLE_ITEMS = [
+      { id: "potion", name: "🧪 회복 물약", desc: "경기 중 HP +30 회복", price: 180 },
+      { id: "kiPill", name: "⚡ 기합 환약", desc: "경기 중 KI +2 충전", price: 220 },
+      { id: "focusCharm", name: "🎯 집중 부적", desc: "다음 공격/필살기 피해 +12", price: 260 }
+    ];
+
+    const DOBOKS = [
+      { id: "basic", name: "기본 흰 도복", desc: "추가 효과 없음", price: 0, hp: 0, atk: 0 },
+      { id: "black", name: "흑요 수련 도복", desc: "발차기 피해 +3", price: 400, hp: 0, atk: 3 },
+      { id: "tiger", name: "백호 대표 도복", desc: "체력 +20 · 피해 +2", price: 900, hp: 20, atk: 2 },
+      { id: "dragon", name: "청룡 황실 도복", desc: "체력 +30 · 피해 +5", price: 1500, hp: 30, atk: 5 }
+    ];
+    const BELTS = [
+      { id: "white", name: "흰띠", desc: "기본 입문", price: 0, hp: 0, startKi: 0, counterBonus: 0 },
+      { id: "blue", name: "파란띠", desc: "반격 피해 +5", price: 350, hp: 0, startKi: 0, counterBonus: 5 },
+      { id: "red", name: "빨간띠", desc: "체력 +10 · 시작 KI +1", price: 750, hp: 10, startKi: 1, counterBonus: 0 },
+      { id: "black", name: "검은띠", desc: "체력 +15 · 시작 KI +1 · 반격 +5", price: 1300, hp: 15, startKi: 1, counterBonus: 5 }
+    ];
+
+    const SKILLS = [
+      { id: "swift_step", name: "기민한 스텝", rarity: "common", desc: "막기 시 상대 피해 2 감소", hp: 0, atk: 0, counter: 0, ult: 0, guardReduce: 2, startKi: 0, rewardMult: 0 },
+      { id: "steady_breath", name: "고른 호흡", rarity: "common", desc: "최대 체력 +10", hp: 10, atk: 0, counter: 0, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "snap_jab", name: "가벼운 앞차기", rarity: "common", desc: "발차기 피해 +2", hp: 0, atk: 2, counter: 0, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "dojang_etiquette", name: "도장 예절", rarity: "common", desc: "승리 골드 보상 +10%", hp: 0, atk: 0, counter: 0, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0.1 },
+      { id: "fire_kick", name: "불꽃 돌려차기", rarity: "rare", desc: "발차기 피해 +5", hp: 0, atk: 5, counter: 0, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "iron_shin", name: "단련된 정강이", rarity: "rare", desc: "발차기 +3 · 반격 +4", hp: 0, atk: 3, counter: 4, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "reflex_block", name: "반사 방어막", rarity: "rare", desc: "막기 시 상대 피해 5 감소", hp: 5, atk: 0, counter: 0, ult: 0, guardReduce: 5, startKi: 0, rewardMult: 0 },
+      { id: "ki_spark", name: "기합 점화", rarity: "rare", desc: "시작 KI +1 · 체력 +10", hp: 10, atk: 0, counter: 0, ult: 0, guardReduce: 0, startKi: 1, rewardMult: 0 },
+      { id: "iron_guard", name: "철벽 방어", rarity: "epic", desc: "체력 +25 · 막기 피해 4 감소", hp: 25, atk: 0, counter: 0, ult: 0, guardReduce: 4, startKi: 0, rewardMult: 0 },
+      { id: "viper_counter", name: "독사 카운터", rarity: "epic", desc: "반격 피해 +12 · 발차기 +3", hp: 0, atk: 3, counter: 12, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "storm_roundhouse", name: "폭풍 뒤차기", rarity: "epic", desc: "발차기 +7 · 필살기 +8", hp: 0, atk: 7, counter: 0, ult: 8, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "master_aura", name: "사범의 기세", rarity: "epic", desc: "체력 +15 · 시작 KI +1 · 보상 +15%", hp: 15, atk: 2, counter: 0, ult: 0, guardReduce: 0, startKi: 1, rewardMult: 0.15 },
+      { id: "dragon_ult", name: "청룡 뒤후려차기", rarity: "legend", desc: "필살기 +18 · 시작 KI +1 · 체력 +15", hp: 15, atk: 4, counter: 0, ult: 18, guardReduce: 0, startKi: 1, rewardMult: 0 },
+      { id: "white_tiger_soul", name: "백호 투혼", rarity: "legend", desc: "체력 +35 · 발차기 +8 · 반격 +8", hp: 35, atk: 8, counter: 8, ult: 0, guardReduce: 0, startKi: 0, rewardMult: 0 },
+      { id: "heaven_mirror", name: "천지 거울반격", rarity: "legend", desc: "반격 +20 · 막기 피해 8 감소 · 체력 +20", hp: 20, atk: 0, counter: 20, ult: 5, guardReduce: 8, startKi: 0, rewardMult: 0 },
+      { id: "grandmaster_edict", name: "종가 비급", rarity: "legend", desc: "모든 피해 +7 · 시작 KI +1 · 보상 +30%", hp: 25, atk: 7, counter: 7, ult: 12, guardReduce: 4, startKi: 1, rewardMult: 0.3 }
+    ];
+
+    function readJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    function getWallet() { return readJson(BATTLE_WALLET_KEY, { gold: 1000, items: { potion: 1, kiPill: 1, focusCharm: 1 } }); }
+    function setWallet(w) { writeJson(BATTLE_WALLET_KEY, w); }
+    function getProg() { return readJson(BATTLE_PROG_KEY, { level: 1, xp: 0 }); }
+    function setProg(p) { writeJson(BATTLE_PROG_KEY, p); }
+    function xpNeeded(lv) { return 100 + (lv - 1) * 40; }
+    function addXp(amount) {
+      const p = getProg(); p.xp += amount; let lv = 0;
+      while (p.xp >= xpNeeded(p.level)) { p.xp -= xpNeeded(p.level); p.level += 1; lv += 1; }
+      setProg(p); return lv;
+    }
+    function getGear() { return readJson(BATTLE_GEAR_KEY, { ownedDoboks: ["basic"], ownedBelts: ["white"], dobok: "basic", belt: "white", equippedSkill: "swift_step" }); }
+    function setGear(g) { writeJson(BATTLE_GEAR_KEY, g); }
+    function getSkillById(id) { return SKILLS.find(s => s.id === id) || SKILLS[0]; }
+
+    /* Audio */
+    let audioCtx = null, bgmOn = false, sfxOn = true, bgmTimer = null;
+    function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); }
+    function playTone(freq, dur, type = "triangle", vol = 0.08) {
+      if (!sfxOn) return; ensureAudio();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+    }
+    function playSfx(k) {
+      if (!sfxOn) return;
+      if (k === "click") playTone(520, 0.06, "sine", 0.05);
+      else if (k === "kick") { playTone(160, 0.14, "sawtooth", 0.1); setTimeout(() => playTone(95, 0.1, "square", 0.06), 40); }
+      else if (k === "guard") playTone(380, 0.12, "triangle", 0.07);
+      else if (k === "counter") { playTone(640, 0.08, "square", 0.08); setTimeout(() => playTone(880, 0.14, "sawtooth", 0.08), 60); }
+      else if (k === "ki") playTone(440, 0.18, "sine", 0.07);
+      else if (k === "ult") { playTone(220, 0.2, "sawtooth", 0.12); setTimeout(() => playTone(520, 0.25, "square", 0.1), 80); }
+      else if (k === "win") { playTone(523, 0.15); setTimeout(() => playTone(659, 0.15), 110); setTimeout(() => playTone(784, 0.28), 220); }
+      else if (k === "lose") { playTone(300, 0.2, "sawtooth", 0.08); setTimeout(() => playTone(210, 0.3, "sawtooth", 0.08), 160); }
+    }
+    document.getElementById("btn-bgm").onclick = () => {
+      bgmOn = !bgmOn; document.getElementById("btn-bgm").textContent = bgmOn ? "🎵 BGM ON" : "🎵 BGM";
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      if (bgmOn) {
+        ensureAudio(); const notes = [196, 220, 261, 293, 261, 220, 196, 164]; let i = 0;
+        bgmTimer = setInterval(() => { if (!bgmOn) return; playTone(notes[i++ % notes.length], 0.38, "triangle", 0.025); }, 420);
+      }
+    };
+    document.getElementById("btn-sfx").onclick = () => { sfxOn = !sfxOn; document.getElementById("btn-sfx").textContent = sfxOn ? "🔊 SFX" : "🔇 SFX"; };
+
+    /* Online Transport (Firebase OR BroadcastChannel Local Fallback) */
+    const useFirebase = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase);
+    let db = null, roomUnsub = null, bc = null;
+    if (useFirebase) {
+      try { firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); } catch (e) { console.warn(e); }
+    }
+    const ROOM_PREFIX = "tkd_online_room_v6_";
+    const myNickInit = (localStorage.getItem(NICK_KEY) || "관원").trim().slice(0, 16);
+    document.getElementById("online-nick-input").value = myNickInit;
+    document.getElementById("conn-mode-info").innerHTML = db
+      ? "🟢 <b>Firebase 실시간 서버 연결됨</b>: 전 세계 친구와 6자리 방 코드로 대전할 수 있습니다."
+      : "🟡 <b>로컬 멀티테스트 모드 (같은 브라우저 탭 동기화)</b>: Firebase 키를 입력하기 전에도 새 탭을 열어 방 코드로 1:1 대전을 바로 테스트할 수 있습니다.";
+
+    let onlineRoom = null; // { code, role: 'host'|'guest', oppNick }
+    let mode = "ai"; // 'ai' | 'online'
+    let selectedArena = "dojang", selectedDiff = "normal", selectedRarityFilter = "all";
+    let state = null, timerId = null;
+
+    function getMyNick() {
+      const v = (document.getElementById("online-nick-input").value || localStorage.getItem(NICK_KEY) || "관원").trim().slice(0, 16);
+      try { localStorage.setItem(NICK_KEY, v); } catch {}
+      return v;
+    }
+
+    function genRoomCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+    async function readRoom(code) {
+      if (db) {
+        const snap = await db.collection("tkd_rooms").doc(code).get();
+        return snap.exists ? snap.data() : null;
+      }
+      return readJson(ROOM_PREFIX + code, null);
+    }
+    async function writeRoom(code, data) {
+      if (db) {
+        await db.collection("tkd_rooms").doc(code).set(data, { merge: true });
+      } else {
+        const cur = readJson(ROOM_PREFIX + code, {}) || {};
+        const merged = { ...cur, ...data };
+        writeJson(ROOM_PREFIX + code, merged);
+        if (bc) bc.postMessage({ code, data: merged });
+      }
+    }
+    function subscribeRoom(code, cb) {
+      unsubscribeRoom();
+      if (db) {
+        roomUnsub = db.collection("tkd_rooms").doc(code).onSnapshot(snap => { if (snap.exists) cb(snap.data()); });
+      } else {
+        bc = new BroadcastChannel("tkd_room_ch_" + code);
+        bc.onmessage = (ev) => { if (ev.data?.code === code) cb(ev.data.data); };
+        window.addEventListener("storage", onStorageRoomSync);
+      }
+    }
+    function onStorageRoomSync(e) {
+      if (onlineRoom && e.key === ROOM_PREFIX + onlineRoom.code && e.newValue) {
+        try { handleRoomUpdate(JSON.parse(e.newValue)); } catch {}
+      }
+    }
+    function unsubscribeRoom() {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (bc) { bc.close(); bc = null; }
+      window.removeEventListener("storage", onStorageRoomSync);
+    }
+
+    function renderSkillCard(elId, sk) { document.getElementById(elId).innerHTML = `<strong class="rarity-${sk.rarity}">[${RARITY_LABEL[sk.rarity]}] ${sk.name}</strong><span>${sk.desc}</span>`; }
+    function refreshLobbyHeader() {
+      const w = getWallet(), p = getProg(), g = getGear();
+      const stat = readJson(BATTLE_STAT_KEY, { wins: 0, losses: 0, draws: 0 });
+      const dbk = DOBOKS.find(x => x.id === g.dobok) || DOBOKS[0];
+      const bl = BELTS.find(x => x.id === g.belt) || BELTS[0];
+      const sk = getSkillById(g.equippedSkill);
+      const need = xpNeeded(p.level);
+      document.getElementById("record-pill").textContent = `${stat.wins}승 ${stat.losses}패`;
+      document.getElementById("lobby-gold").textContent = `🪙 겨루기 골드 ${Number(w.gold || 0).toLocaleString()}`;
+      document.getElementById("gacha-gold").textContent = `보유 겨루기 골드: ${Number(w.gold || 0).toLocaleString()}G`;
+      document.getElementById("lobby-level").textContent = `Lv.${p.level}`;
+      document.getElementById("lobby-equip-summary").textContent = `${dbk.name} · ${bl.name}`;
+      document.getElementById("xp-label").textContent = `EXP ${p.xp} / ${need}`;
+      document.getElementById("xp-bonus-label").textContent = `레벨 보너스 HP +${(p.level - 1) * 5}`;
+      document.getElementById("xp-bar").style.width = `${Math.min(100, (p.xp / need) * 100)}%`;
+      document.getElementById("lobby-skill-badge").innerHTML = `✨ 특기: <span class="rarity-${sk.rarity}">[${RARITY_LABEL[sk.rarity]}] ${sk.name}</span>`;
+      renderSkillCard("equip-skill-card", sk);
+      renderSkillCard("gacha-current-skill", sk);
+    }
+
+    function showView(name) {
+      ["lobby", "online", "equip", "gacha", "battle"].forEach(v => document.getElementById(`view-${v}`).classList.toggle("active", v === name));
+      if (name !== "battle") clearInterval(timerId);
+      if (name === "lobby") unsubscribeRoom();
+      refreshLobbyHeader();
+      if (name === "equip") renderEquip();
+      if (name === "gacha") renderGachaPool();
+    }
+
+    document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { playSfx("click"); showView(b.dataset.nav); });
+    document.getElementById("btn-open-equip").onclick = () => { playSfx("click"); showView("equip"); };
+    document.getElementById("btn-open-gacha").onclick = () => { playSfx("click"); showView("gacha"); };
+    document.getElementById("btn-open-online").onclick = () => { playSfx("click"); showView("online"); };
+
+    document.querySelectorAll("#arena-grid .chip-btn").forEach(b => b.onclick = () => { playSfx("click"); selectedArena = b.dataset.arena; document.querySelectorAll("#arena-grid .chip-btn").forEach(x => x.classList.toggle("active", x === b)); });
+    document.querySelectorAll("#diff-grid .chip-btn").forEach(b => b.onclick = () => { playSfx("click"); selectedDiff = b.dataset.diff; document.querySelectorAll("#diff-grid .chip-btn").forEach(x => x.classList.toggle("active", x === b)); });
+
+    /* Equipment & Items */
+    function renderEquip() {
+      const w = getWallet(), g = getGear();
+      document.getElementById("item-shop-list").innerHTML = BATTLE_ITEMS.map(it => {
+        const cnt = Number(w.items?.[it.id] || 0);
+        return `<div class="equip-item"><div class="equip-info"><strong>${it.name} (보유 ${cnt}개)</strong><span>${it.desc}</span></div><button class="btn-sm" style="background:#5c4532;color:#ffd43b;" onclick="buyBattleItem('${it.id}',${it.price})">${it.price}G 구매</button></div>`;
+      }).join("");
+      document.getElementById("dobok-list").innerHTML = DOBOKS.map(it => {
+        const o = g.ownedDoboks.includes(it.id), eq = g.dobok === it.id;
+        return `<div class="equip-item ${eq ? "equipped" : ""}"><div class="equip-info"><strong>${it.name}</strong><span>${it.desc}</span></div>${o ? `<button class="btn-sm" onclick="equipGear('dobok','${it.id}')">${eq ? "장착중" : "장착"}</button>` : `<button class="btn-sm" style="background:#5c4532;color:#ffd43b;" onclick="buyGear('dobok','${it.id}',${it.price})">${it.price}G 구매</button>`}</div>`;
+      }).join("");
+      document.getElementById("belt-list").innerHTML = BELTS.map(it => {
+        const o = g.ownedBelts.includes(it.id), eq = g.belt === it.id;
+        return `<div class="equip-item ${eq ? "equipped" : ""}"><div class="equip-info"><strong>${it.name}</strong><span>${it.desc}</span></div>${o ? `<button class="btn-sm" onclick="equipGear('belt','${it.id}')">${eq ? "장착중" : "장착"}</button>` : `<button class="btn-sm" style="background:#5c4532;color:#ffd43b;" onclick="buyGear('belt','${it.id}',${it.price})">${it.price}G 구매</button>`}</div>`;
+      }).join("");
+    }
+    window.buyBattleItem = (id, price) => {
+      const w = getWallet(); if (w.gold < price) return alert("겨루기 골드가 부족합니다!");
+      w.gold -= price; w.items = w.items || {}; w.items[id] = (w.items[id] || 0) + 1; setWallet(w); playSfx("win"); renderEquip(); refreshLobbyHeader();
+    };
+    window.buyGear = (type, id, price) => {
+      const w = getWallet(); if (w.gold < price) return alert("겨루기 골드가 부족합니다!");
+      w.gold -= price; setWallet(w); const g = getGear();
+      if (type === "dobok" && !g.ownedDoboks.includes(id)) g.ownedDoboks.push(id);
+      if (type === "belt" && !g.ownedBelts.includes(id)) g.ownedBelts.push(id);
+      g[type] = id; setGear(g); playSfx("win"); renderEquip(); refreshLobbyHeader();
+    };
+    window.equipGear = (type, id) => { const g = getGear(); g[type] = id; setGear(g); playSfx("click"); renderEquip(); refreshLobbyHeader(); };
+
+    /* Gacha */
+    document.querySelectorAll("#rarity-filters .filter-btn").forEach(b => b.onclick = () => { selectedRarityFilter = b.dataset.rarity; document.querySelectorAll("#rarity-filters .filter-btn").forEach(x => x.classList.toggle("active", x === b)); renderGachaPool(); });
+    function renderGachaPool() {
+      const g = getGear(), list = selectedRarityFilter === "all" ? SKILLS : SKILLS.filter(s => s.rarity === selectedRarityFilter);
+      document.getElementById("gacha-pool-list").innerHTML = list.map(s => { const eq = g.equippedSkill === s.id; return `<div class="equip-item ${eq ? "equipped" : ""}"><div class="equip-info"><strong class="rarity-${s.rarity}">[${RARITY_LABEL[s.rarity]}] ${s.name}</strong><span>${s.desc}</span></div><span style="font-size:10px;color:${eq ? "var(--gold)" : "var(--muted)"};">${eq ? "장착중" : ""}</span></div>`; }).join("");
+    }
+    function rollByRarity(forceHigh = false) {
+      const r = Math.random() * 100; let rarity = "common";
+      if (forceHigh) rarity = r < 22 ? "legend" : "epic";
+      else if (r < 5) rarity = "legend"; else if (r < 20) rarity = "epic"; else if (r < 50) rarity = "rare";
+      const pool = SKILLS.filter(s => s.rarity === rarity); return pool[Math.floor(Math.random() * pool.length)];
+    }
+    function pullReplaceGacha(times, cost) {
+      const w = getWallet(); if (w.gold < cost) return alert("겨루기 골드가 부족합니다!");
+      w.gold -= cost; setWallet(w);
+      const g = getGear(), oldSkill = getSkillById(g.equippedSkill), rolls = [];
+      for (let i = 0; i < times; i++) rolls.push(rollByRarity(times === 3 && i === times - 1));
+      const finalSkill = rolls[rolls.length - 1]; g.equippedSkill = finalSkill.id; setGear(g); playSfx("ult");
+      document.getElementById("gacha-result").innerHTML = `<div>기존 <b>${oldSkill.name}</b> 초기화!<br/>${rolls.map(x => `[${RARITY_LABEL[x.rarity]}] ${x.name}`).join(" → ")}<br/><span class="rarity-${finalSkill.rarity}">▶ 현재 특기: ${finalSkill.name}</span></div>`;
+      refreshLobbyHeader(); renderGachaPool();
+    }
+    document.getElementById("btn-pull-1").onclick = () => pullReplaceGacha(1, 250);
+    document.getElementById("btn-pull-3").onclick = () => pullReplaceGacha(3, 650);
+
+    /* Bonuses */
+    function getMyBonuses() {
+      const g = getGear(), p = getProg();
+      const dbk = DOBOKS.find(x => x.id === g.dobok) || DOBOKS[0];
+      const bl = BELTS.find(x => x.id === g.belt) || BELTS[0];
+      const sk = getSkillById(g.equippedSkill);
+      return {
+        maxHp: 100 + (p.level - 1) * 5 + dbk.hp + bl.hp + sk.hp,
+        atk: dbk.atk + sk.atk + Math.floor((p.level - 1) / 3),
+        startKi: Math.min(3, bl.startKi + sk.startKi),
+        counterBonus: bl.counterBonus + sk.counter,
+        ultBonus: sk.ult, guardReduce: sk.guardReduce, rewardMult: sk.rewardMult
+      };
+    }
+
+    /* Online Room Creation & Join */
+    document.getElementById("btn-create-room").onclick = async () => {
+      playSfx("click");
+      const code = genRoomCode(), nick = getMyNick(), b = getMyBonuses();
+      onlineRoom = { code, role: "host", oppNick: "상대" };
+      const initData = {
+        code, status: "waiting", arena: selectedArena, turn: 1,
+        host: { nick, maxHp: b.maxHp, hp: b.maxHp, ki: b.startKi, move: null, bonus: b, focus: 0 },
+        guest: null, lastLog: "방이 생성되었습니다. 상대방 입장 대기 중..."
+      };
+      await writeRoom(code, initData);
+      document.getElementById("created-room-code").textContent = code;
+      document.getElementById("created-room-box").style.display = "block";
+      document.getElementById("host-wait-status").textContent = "상대방 입장 대기 중...";
+      subscribeRoom(code, handleRoomUpdate);
+    };
+
+    document.getElementById("btn-copy-code").onclick = () => {
+      const c = document.getElementById("created-room-code").textContent;
+      navigator.clipboard?.writeText(c).catch(() => {});
+      alert(`방 코드 [${c}] 복사 완료!`);
+    };
+
+    document.getElementById("btn-join-room").onclick = async () => {
+      playSfx("click");
+      const code = (document.getElementById("join-code-input").value || "").trim();
+      if (code.length !== 6) { document.getElementById("online-status").textContent = "6자리 코드를 입력하세요."; document.getElementById("online-status").className = "status-pill err"; return; }
+      const room = await readRoom(code);
+      if (!room) { document.getElementById("online-status").textContent = "존재하지 않는 방 코드입니다."; document.getElementById("online-status").className = "status-pill err"; return; }
+      if (room.guest && room.status === "playing") { document.getElementById("online-status").textContent = "이미 대전 중인 방입니다."; document.getElementById("online-status").className = "status-pill err"; return; }
+
+      const nick = getMyNick(), b = getMyBonuses();
+      onlineRoom = { code, role: "guest", oppNick: room.host.nick };
+      await writeRoom(code, {
+        status: "playing",
+        guest: { nick, maxHp: b.maxHp, hp: b.maxHp, ki: b.startKi, move: null, bonus: b, focus: 0 },
+        lastLog: `${nick}님이 입장했습니다! 대결 시작!`
+      });
+      subscribeRoom(code, handleRoomUpdate);
+      enterOnlineBattle(await readRoom(code));
+    };
+
+    function handleRoomUpdate(room) {
+      if (!onlineRoom || !room) return;
+      if (onlineRoom.role === "host" && room.status === "playing" && room.guest && document.getElementById("view-online").classList.contains("active")) {
+        enterOnlineBattle(room);
+        return;
+      }
+      if (mode !== "online" || !state) return;
+
+      const me = room[onlineRoom.role], opp = room[onlineRoom.role === "host" ? "guest" : "host"];
+      if (!me || !opp) return;
+
+      state.myMaxHp = me.maxHp; state.myHp = me.hp; state.myKi = me.ki; state.focusBonus = me.focus || 0;
+      state.enemyMaxHp = opp.maxHp; state.enemyHp = opp.hp; state.enemyKi = opp.ki;
+      state.turn = room.turn;
+
+      document.getElementById("my-move-badge").textContent = me.move ? `선택 완료: ${MOVE_LABEL[me.move]}` : "선택 전";
+      document.getElementById("enemy-move-badge").textContent = opp.move ? "상대 선택 완료!" : "고민 중...";
+
+      // Host resolves turn when both moves are submitted
+      if (onlineRoom.role === "host" && me.move && opp.move && !state.finished) {
+        resolveOnlineTurnHost(room);
+        return;
+      }
+
+      if (room.lastLog && state.logs[0] !== room.lastLog) {
+        state.logs.unshift(room.lastLog);
+        state.logs = state.logs.slice(0, 30);
+        document.getElementById("clash-text").textContent = room.lastClash || "기술을 선택하세요!";
+        document.getElementById("clash-sub").textContent = room.lastSub || "";
+        if (room.lastLog.includes("피해")) playSfx("kick");
+      }
+
+      if ((room.status === "finished" || me.hp <= 0 || opp.hp <= 0) && !state.finished) {
+        finishOnlineMatch(me.hp, opp.hp);
+      }
+      renderAll();
+    }
+
+    async function resolveOnlineTurnHost(room) {
+      const h = room.host, g = room.guest;
+      const hm = h.move, gm = g.move;
+      const hRes = calcAction(hm, gm, h.bonus, h.focus || 0);
+      const gRes = calcAction(gm, hm, g.bonus, g.focus || 0);
+
+      let hDmgDealt = hRes.dealt + (gm === "counter" && (hm === "kick" || hm === "ult") ? 25 + (g.bonus.counterBonus || 0) : 0);
+      let gDmgDealt = gRes.dealt + (hm === "counter" && (gm === "kick" || gm === "ult") ? 25 + (h.bonus.counterBonus || 0) : 0);
+      if (hm === "guard") gDmgDealt = Math.max(0, gDmgDealt - (h.bonus.guardReduce || 0));
+      if (gm === "guard") hDmgDealt = Math.max(0, hDmgDealt - (g.bonus.guardReduce || 0));
+
+      const hNewHp = Math.max(0, h.hp - gDmgDealt);
+      const gNewHp = Math.max(0, g.hp - hDmgDealt);
+      const hNewKi = Math.max(0, Math.min(3, h.ki + hRes.kiDelta));
+      const gNewKi = Math.max(0, Math.min(3, g.ki + gRes.kiDelta));
+      const nextStatus = (hNewHp <= 0 || gNewHp <= 0) ? "finished" : "playing";
+
+      await writeRoom(onlineRoom.code, {
+        status: nextStatus,
+        turn: nextStatus === "finished" ? room.turn : room.turn + 1,
+        host: { ...h, hp: hNewHp, ki: hNewKi, move: null, focus: (hm === "kick" || hm === "ult" || hm === "counter") ? 0 : (h.focus || 0) },
+        guest: { ...g, hp: gNewHp, ki: gNewKi, move: null, focus: (gm === "kick" || gm === "ult" || gm === "counter") ? 0 : (g.focus || 0) },
+        lastClash: `${MOVE_LABEL[hm]} vs ${MOVE_LABEL[gm]}`,
+        lastSub: `${h.nick} 피해 ${gDmgDealt} · ${g.nick} 피해 ${hDmgDealt}`,
+        lastLog: `[T${room.turn}] ${h.nick}:${MOVE_LABEL[hm]}(피해 ${gDmgDealt}) / ${g.nick}:${MOVE_LABEL[gm]}(피해 ${hDmgDealt})`
+      });
+    }
+
+    function enterOnlineBattle(room) {
+      mode = "online";
+      const me = room[onlineRoom.role], opp = room[onlineRoom.role === "host" ? "guest" : "host"];
+      selectedArena = room.arena || "dojang";
+      document.getElementById("arena-box").className = `arena theme-${selectedArena}`;
+      document.getElementById("arena-badge").textContent = `${ARENA_NAMES[selectedArena]} · 방 ${room.code}`;
+      document.getElementById("my-name").textContent = me.nick;
+      document.getElementById("av-my-label").textContent = me.nick;
+      document.getElementById("enemy-name").textContent = opp.nick;
+      document.getElementById("av-enemy-label").textContent = opp.nick;
+
+      state = {
+        turn: room.turn || 1, timeLeft: 10, myMaxHp: me.maxHp, myHp: me.hp, enemyMaxHp: opp.maxHp, enemyHp: opp.hp,
+        myKi: me.ki, enemyKi: opp.ki, focusBonus: 0, bonus: getMyBonuses(), finished: false, mySubmitted: false,
+        logs: [`🌐 온라인 방 [${room.code}] 대결 시작! (${me.nick} vs ${opp.nick})`]
+      };
+      document.getElementById("result-banner").classList.remove("open");
+      document.getElementById("clash-text").textContent = "기술을 선택하세요!";
+      document.getElementById("clash-sub").textContent = "양쪽 모두 선택하면 동시에 판정됩니다.";
+      showView("battle");
+      renderAll();
+    }
+
+    function finishOnlineMatch(myHp, oppHp) {
+      state.finished = true;
+      const stat = readJson(BATTLE_STAT_KEY, { wins: 0, losses: 0, draws: 0 });
+      const w = getWallet();
+      let title = "무승부!", g = 200, xp = 45;
+      if (oppHp <= 0 && myHp > 0) { stat.wins += 1; g = 650; xp = 100; title = "🏆 온라인 겨루기 승리!"; playSfx("win"); }
+      else if (myHp <= 0 && oppHp > 0) { stat.losses += 1; g = 180; xp = 35; title = "💥 패배 (재도전 가능)"; playSfx("lose"); }
+      else { stat.draws += 1; }
+      w.gold = Number(w.gold || 0) + g;
+      const lv = addXp(xp);
+      writeJson(BATTLE_STAT_KEY, stat); setWallet(w);
+      document.getElementById("result-title").textContent = title;
+      document.getElementById("result-reward").textContent = `겨루기 골드 +${g} · EXP +${xp}${lv ? ` · 레벨업! (Lv.${getProg().level})` : ""}`;
+      document.getElementById("result-banner").classList.add("open");
+      renderAll();
+    }
+
+    /* AI Battle */
+    function initMatch() {
+      mode = "ai"; clearInterval(timerId);
+      const b = getMyBonuses(), p = getProg(), nick = getMyNick();
+      document.getElementById("arena-box").className = `arena theme-${selectedArena}`;
+      document.getElementById("arena-badge").textContent = ARENA_NAMES[selectedArena];
+      document.getElementById("my-name").textContent = nick;
+      document.getElementById("av-my-label").textContent = nick;
+      document.getElementById("enemy-name").textContent = selectedDiff === "hard" ? "관장 AI · 강태산" : "사범 AI · 이도현";
+      document.getElementById("av-enemy-label").textContent = selectedDiff === "hard" ? "관장" : "사범";
+
+      state = {
+        turn: 1, timeLeft: 10, myMaxHp: b.maxHp, myHp: b.maxHp, enemyMaxHp: 100, enemyHp: 100,
+        myKi: b.startKi, enemyKi: 0, focusBonus: 0, bonus: b, finished: false,
+        logs: [`${ARENA_NAMES[selectedArena]} 입장! (Lv.${p.level} · HP ${b.maxHp})`]
+      };
+      document.getElementById("result-banner").classList.remove("open");
+      document.getElementById("clash-text").textContent = "기술을 선택하세요!";
+      document.getElementById("clash-sub").textContent = "발차기 > 기합 · 반격 > 발차기 · 막기 = 안정 수급";
+      document.getElementById("my-move-badge").textContent = "선택 전";
+      document.getElementById("enemy-move-badge").textContent = "대기 중";
+      renderAll(); startTimer();
+    }
+
+    function calcAction(move, oppMove, b, f) {
+      let dealt = 0, kiDelta = 0;
+      const bonus = b || { atk: 0, counterBonus: 0, ultBonus: 0 };
+      const fc = (move === "kick" || move === "ult" || move === "counter") ? (f || 0) : 0;
+      if (move === "ki" || move === "guard") kiDelta = 1;
+      else if (move === "counter") { if (oppMove === "kick" || oppMove === "ult") dealt = (oppMove === "ult" ? 30 : 25) + (bonus.counterBonus || 0) + fc; }
+      else if (move === "kick") {
+        if (oppMove === "counter") dealt = 0;
+        else if (oppMove === "guard") dealt = 8 + (bonus.atk || 0) + fc;
+        else if (oppMove === "ki") dealt = 25 + (bonus.atk || 0) + fc;
+        else dealt = 18 + (bonus.atk || 0) + fc;
+      } else if (move === "ult") { kiDelta = -3; dealt = (oppMove === "counter" ? 20 : 35) + (bonus.ultBonus || 0) + fc; }
+      return { dealt, kiDelta };
+    }
+
+    async function useBattleItem(kind) {
+      if (!state || state.finished) return;
+      const w = getWallet(); w.items = w.items || {}; if ((w.items[kind] || 0) <= 0) return;
+      w.items[kind] -= 1; setWallet(w);
+      if (kind === "potion") { state.myHp = Math.min(state.myMaxHp, state.myHp + 30); playSfx("ki"); state.logs.unshift("🧪 회복 물약 사용! HP +30"); }
+      else if (kind === "kiPill") { state.myKi = Math.min(3, state.myKi + 2); playSfx("ki"); state.logs.unshift("⚡ 기합 환약 사용! KI +2"); }
+      else if (kind === "focusCharm") { state.focusBonus += 12; playSfx("counter"); state.logs.unshift("🎯 집중 부적 사용! 다음 공격 피해 +12"); }
+
+      if (mode === "online" && onlineRoom) {
+        const r = await readRoom(onlineRoom.code);
+        if (r && r[onlineRoom.role]) {
+          r[onlineRoom.role].hp = state.myHp; r[onlineRoom.role].ki = state.myKi; r[onlineRoom.role].focus = state.focusBonus;
+          await writeRoom(onlineRoom.code, { [onlineRoom.role]: r[onlineRoom.role] });
+        }
+      }
+      renderAll();
+    }
+    document.getElementById("btn-use-potion").onclick = () => useBattleItem("potion");
+    document.getElementById("btn-use-ki").onclick = () => useBattleItem("kiPill");
+    document.getElementById("btn-use-focus").onclick = () => useBattleItem("focusCharm");
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => { if (!state || state.finished || mode !== "ai") return; state.timeLeft -= 1; if (state.timeLeft <= 0) resolveTurn("guard"); else renderTurnBadge(); }, 1000);
+    }
+    function chooseAiMove() {
+      if (state.enemyKi >= 3 && Math.random() < (selectedDiff === "hard" ? 0.78 : 0.5)) return "ult";
+      if (selectedDiff === "hard") { if (state.myKi >= 2 && Math.random() < 0.55) return "counter"; if (state.enemyKi === 0 && Math.random() < 0.45) return "ki"; }
+      const p = ["kick", "guard", "counter", "ki"]; return p[Math.floor(Math.random() * p.length)];
+    }
+    function playAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    function spawnFloatDmg(side, amt) { if (amt <= 0) return; const st = document.getElementById("center-stage"), t = document.createElement("div"); t.className = `float-dmg ${side}`; t.textContent = `-${amt}`; st.appendChild(t); setTimeout(() => t.remove(), 680); }
+
+    async function resolveTurn(myMove) {
+      if (!state || state.finished) return;
+      playSfx(myMove);
+      if (mode === "online" && onlineRoom) {
+        const r = await readRoom(onlineRoom.code);
+        if (!r || !r[onlineRoom.role] || r[onlineRoom.role].move) return;
+        r[onlineRoom.role].move = myMove;
+        await writeRoom(onlineRoom.code, { [onlineRoom.role]: r[onlineRoom.role] });
+        document.getElementById("my-move-badge").textContent = `선택 완료: ${MOVE_LABEL[myMove]}`;
+        document.getElementById("clash-text").textContent = "상대방 선택 대기 중...";
+        return;
+      }
+
+      clearInterval(timerId);
+      const aiMove = chooseAiMove();
+      const myRes = calcAction(myMove, aiMove, state.bonus, state.focusBonus);
+      const aiRes = calcAction(aiMove, myMove, { atk: 0, counterBonus: 0, ultBonus: 0 }, 0);
+      if (myMove === "kick" || myMove === "ult" || myMove === "counter") state.focusBonus = 0;
+
+      state.myKi = Math.max(0, Math.min(3, state.myKi + myRes.kiDelta));
+      state.enemyKi = Math.max(0, Math.min(3, state.enemyKi + aiRes.kiDelta));
+      let myFinalDmg = myRes.dealt + (aiMove === "counter" && (myMove === "kick" || myMove === "ult") ? 25 : 0);
+      let aiFinalDmg = aiRes.dealt + (myMove === "counter" && (aiMove === "kick" || aiMove === "ult") ? 25 + state.bonus.counterBonus : 0);
+      if (myMove === "guard") aiFinalDmg = Math.max(0, aiFinalDmg - state.bonus.guardReduce);
+
+      state.enemyHp = Math.max(0, state.enemyHp - myFinalDmg);
+      state.myHp = Math.max(0, state.myHp - aiFinalDmg);
+
+      const avMe = document.getElementById("avatar-me"), avEn = document.getElementById("avatar-enemy"), stg = document.getElementById("center-stage");
+      if (myMove === "ult") playAnim(avMe, "anim-ult"); else if (myMove === "kick") playAnim(avMe, "anim-kick-me"); else if (myMove === "guard") playAnim(avMe, "anim-guard"); else if (myMove === "ki") playAnim(avMe, "anim-ki");
+      if (aiMove === "ult") playAnim(avEn, "anim-ult"); else if (aiMove === "kick") playAnim(avEn, "anim-kick-enemy"); else if (aiMove === "guard") playAnim(avEn, "anim-guard"); else if (aiMove === "ki") playAnim(avEn, "anim-ki");
+      if (myFinalDmg > 0 || aiFinalDmg > 0) playAnim(stg, "stage-shake");
+      spawnFloatDmg("left", aiFinalDmg); spawnFloatDmg("right", myFinalDmg);
+
+      document.getElementById("my-move-badge").textContent = `내 기술: ${MOVE_LABEL[myMove]}`;
+      document.getElementById("enemy-move-badge").textContent = `상대: ${MOVE_LABEL[aiMove]}`;
+      document.getElementById("clash-text").textContent = `${MOVE_LABEL[myMove]} vs ${MOVE_LABEL[aiMove]}`;
+      document.getElementById("clash-sub").textContent = `내 피해 ${aiFinalDmg} · 상대 피해 ${myFinalDmg}`;
+      state.logs.unshift(`[T${state.turn}] 나:${MOVE_LABEL[myMove]}(-${aiFinalDmg}) / AI:${MOVE_LABEL[aiMove]}(-${myFinalDmg})`);
+      state.logs = state.logs.slice(0, 30);
+
+      if (state.enemyHp <= 0 || state.myHp <= 0) finishMatch();
+      else { state.turn += 1; state.timeLeft = 10; renderAll(); startTimer(); }
+    }
+
+    function finishMatch() {
+      state.finished = true;
+      const stat = readJson(BATTLE_STAT_KEY, { wins: 0, losses: 0, draws: 0 }), w = getWallet();
+      const mult = (selectedDiff === "hard" ? 1.5 : 1) * (1 + (state.bonus.rewardMult || 0));
+      let title = "무승부!", g = 150, xp = 35;
+      if (state.enemyHp <= 0 && state.myHp > 0) { stat.wins += 1; g = Math.round(500 * mult); xp = Math.round(80 * (selectedDiff === "hard" ? 1.4 : 1)); title = "🏆 겨루기 승리!"; playSfx("win"); }
+      else if (state.myHp <= 0 && state.enemyHp > 0) { stat.losses += 1; g = 120; xp = 25; title = "💥 패배 (재도전 가능)"; playSfx("lose"); }
+      else { stat.draws += 1; }
+      w.gold = Number(w.gold || 0) + g; const lv = addXp(xp);
+      writeJson(BATTLE_STAT_KEY, stat); setWallet(w);
+      document.getElementById("result-title").textContent = title;
+      document.getElementById("result-reward").textContent = `겨루기 골드 +${g} · EXP +${xp}${lv ? ` · 레벨업! (Lv.${getProg().level})` : ""}`;
+      document.getElementById("result-banner").classList.add("open");
+      renderAll();
+    }
+
+    function renderKiPips(elId, count) { document.getElementById(elId).innerHTML = [0, 1, 2].map(i => `<span class="ki-pip ${i < count ? "on" : ""}"></span>`).join(""); }
+    function renderTurnBadge() { document.getElementById("turn-badge").textContent = mode === "online" ? `ONLINE · TURN ${state.turn}` : `TURN ${state.turn} · ${state.timeLeft}초`; }
+    function renderAll() {
+      refreshLobbyHeader();
+      const w = getWallet(), items = w.items || {};
+      document.getElementById("btn-use-potion").innerHTML = `🧪 회복 물약 (${items.potion || 0})<br/><span style="font-weight:400;">HP +30</span>`;
+      document.getElementById("btn-use-ki").innerHTML = `⚡ 기합 환약 (${items.kiPill || 0})<br/><span style="font-weight:400;">KI +2</span>`;
+      document.getElementById("btn-use-focus").innerHTML = `🎯 집중 부적 (${items.focusCharm || 0})<br/><span style="font-weight:400;">다음타 +12</span>`;
+      document.getElementById("btn-use-potion").disabled = state.finished || (items.potion || 0) <= 0 || state.myHp >= state.myMaxHp;
+      document.getElementById("btn-use-ki").disabled = state.finished || (items.kiPill || 0) <= 0 || state.myKi >= 3;
+      document.getElementById("btn-use-focus").disabled = state.finished || (items.focusCharm || 0) <= 0;
+
+      document.getElementById("my-hp-bar").style.width = `${Math.max(0, (state.myHp / (state.myMaxHp || 100)) * 100)}%`;
+      document.getElementById("enemy-hp-bar").style.width = `${Math.max(0, (state.enemyHp / (state.enemyMaxHp || 100)) * 100)}%`;
+      document.getElementById("my-hp-text").textContent = state.myHp;
+      document.getElementById("enemy-hp-text").textContent = state.enemyHp;
+      renderKiPips("my-ki-pips", state.myKi); renderKiPips("enemy-ki-pips", state.enemyKi); renderTurnBadge();
+      document.querySelectorAll(".move-btn").forEach(b => { b.disabled = state.finished; });
+      document.getElementById("btn-ult").disabled = state.finished || state.myKi < 3;
+      document.getElementById("log-list").innerHTML = state.logs.map(l => `<div class="log-item">${l}</div>`).join("");
+    }
+
+    document.getElementById("btn-enter-battle").onclick = () => { playSfx("click"); showView("battle"); initMatch(); };
+    document.querySelectorAll(".move-btn").forEach(b => b.onclick = () => resolveTurn(b.dataset.move));
+    document.getElementById("btn-ult").onclick = () => resolveTurn("ult");
+    document.getElementById("btn-rematch").onclick = () => { playSfx("click"); if (mode === "online") showView("online"); else initMatch(); };
+    document.getElementById("btn-reset-match").onclick = () => { playSfx("click"); showView("lobby"); };
+
+    refreshLobbyHeader();
+  </script>
+</body>
+</html>
