@@ -1,3 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TKD 스튜디오 포털</title>
+  <style>
+    :root {
+      --bg-outer: #0d0906;
+      --bg-dark: #18100a;
+      --bg-panel: #24170f;
+      --bg-card: #2c1d13;
+      --hanji: #f7efe0;
+      --gold: #f2cf70;
+      --gold-deep: #c9962b;
+      --cinnabar: #c93828;
+      --cinnabar-deep: #962216;
+      --indigo: #244b7a;
+      --text: #fff6e3;
+      --muted: #cbb89d;
+      --border: rgba(242, 207, 112, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    /* 9:16 세로 기준 런처 셸 */
+    .portal-shell {
+      position: relative;
+      width: 100%;
       max-width: 450px;
       aspect-ratio: 9 / 16;
       max-height: 100dvh;
