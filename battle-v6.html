@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>겨루기 1:1 · TKD 스튜디오 v6 (2단계 온라인)</title>
+  <title>겨루기 1:1 · TKD 스튜디오 v7 (3단계)</title>
   <style>
     :root {
       --bg: #140e09;
@@ -155,7 +155,7 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">🥋 겨루기 1:1 · v6</div>
+      <div class="brand">🥋 겨루기 1:1 · v7</div>
       <div class="top-actions">
         <button class="icon-btn" id="btn-bgm" type="button">🎵 BGM</button>
         <button class="icon-btn" id="btn-sfx" type="button">🔊 SFX</button>
@@ -200,16 +200,9 @@
         </div>
       </div>
 
-      <div class="section-card">
-        <div class="section-title"><span>🎯 AI 연습 상대</span></div>
-        <div class="chip-grid" id="diff-grid">
-          <button class="chip-btn active" data-diff="normal" type="button"><strong>사범 AI · 이도현</strong><span>기본 균형형 (보통)</span></button>
-          <button class="chip-btn" data-diff="hard" type="button"><strong>관장 AI · 강태산</strong><span>심리전·필살기 강함 (1.5배 보상)</span></button>
-        </div>
-      </div>
-
-      <button class="start-btn" id="btn-enter-battle" type="button">⚔️ AI 겨루기 입장하기</button>
-      <button class="btn-sub" id="btn-open-online" type="button" style="border-color:#69db7c;color:#e6fcf5;background:rgba(47,158,68,0.18);">🌐 온라인 방 코드 대전 (2단계 · 친구랑 1:1)</button>
+      <button class="start-btn" id="btn-enter-match" type="button">🌐 1:1 온라인 매칭 시작 (1분 대기)</button>
+      <button class="btn-sub" id="btn-open-online" type="button" style="border-color:#69db7c;color:#e6fcf5;background:rgba(47,158,68,0.18);">🏠 친구랑 방 코드 대전 (3단계)</button>
+      <button class="btn-sub" id="btn-open-ranking" type="button" style="border-color:var(--gold);color:#fff3bf;">🏆 온라인 랭킹 보기</button>
     </section>
 
     <!-- ONLINE LOBBY VIEW -->
@@ -250,6 +243,55 @@
         <div style="font-size:10.5px;color:var(--muted);line-height:1.45;" id="conn-mode-info">
           연결 확인 중...
         </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:10.5px;color:#ebd9be;">
+          <b>3단계 기능:</b> 방 코드 재대결 투표 · 상대 이탈/재접속 감지 · 15초 턴 타임아웃 자동 방어 · 빠른 기합/응원 이모티콘
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCHING VIEW (1분 대기 + 재시도/AI 선택) -->
+    <section class="view" id="view-match">
+      <div class="section-card" style="text-align:center;">
+        <div class="section-title">
+          <span>🌐 1:1 실시간 매칭</span>
+          <button class="btn-sm" id="btn-cancel-match" type="button">취소</button>
+        </div>
+        <div class="code-box" style="border-style:solid;border-color:var(--gold-deep);">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;" id="match-status-label">상대방을 찾는 중입니다...</div>
+          <div class="code-val" id="match-timer">01:00</div>
+          <div class="status-pill warn" id="match-sub-label">1분 안에 매칭되지 않으면 다시 시도하거나 AI 대전을 선택할 수 있습니다.</div>
+        </div>
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:11px;font-weight:800;color:#ebd9be;cursor:pointer;">
+          <input type="checkbox" id="match-skip-ai" />
+          <span>1분 후 AI 대전 하지 않기 (다시 매칭만 표시)</span>
+        </label>
+        <div id="match-timeout-box" style="display:none;margin-top:10px;">
+          <div style="font-size:11.5px;font-weight:900;color:#ffd43b;margin-bottom:8px;">⏰ 1분이 지났습니다. 다음 행동을 선택하세요!</div>
+          <div id="match-ai-choices">
+            <div class="chip-grid" style="margin-bottom:8px;">
+              <button class="btn-sub" id="btn-match-retry" type="button" style="border-color:#74c0fc;color:#e7f5ff;">🔄 다시 매칭 시도 (1분)</button>
+              <button class="btn-sub" id="btn-match-ai-normal" type="button" style="border-color:#69db7c;color:#e6fcf5;">🤖 사범 AI 대전</button>
+            </div>
+            <button class="btn-sub" id="btn-match-ai-hard" type="button" style="width:100%;border-color:#ff8787;color:#ffe3e3;">🔥 관장 AI 대전 (1.5배 보상 · 승리 시 온라인 랭킹 반영)</button>
+          </div>
+          <div id="match-retry-only" style="display:none;">
+            <button class="btn-sub" id="btn-match-retry-only" type="button" style="width:100%;border-color:#74c0fc;color:#e7f5ff;">🔄 다시 매칭 시도 (1분)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONLINE RANKING VIEW -->
+    <section class="view" id="view-ranking">
+      <div class="section-card">
+        <div class="section-title">
+          <span>🏆 온라인 겨루기 랭킹</span>
+          <button class="btn-sm" data-nav="lobby" type="button">로비</button>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">
+          온라인 대전 및 매칭을 통해 진행한 AI 대전에서 승리하면 온라인 랭킹(점수·승수)에 반영됩니다.
+        </div>
+        <div class="equip-list" id="online-rank-list" style="max-height:360px;"></div>
       </div>
     </section>
 
@@ -376,10 +418,17 @@
       <div class="result-banner" id="result-banner">
         <div class="result-title" id="result-title">승리!</div>
         <div class="result-reward" id="result-reward">겨루기 골드 · 경험치 지급 완료</div>
+        <div id="rematch-status" style="font-size:10.5px;color:#ffd43b;font-weight:800;margin-bottom:6px;"></div>
         <div class="row-actions">
           <button class="btn-sm" id="btn-rematch" type="button">재대결</button>
           <button class="btn-sm" data-nav="lobby" type="button" style="background:#5c4532;color:#fff;">로비로</button>
         </div>
+      </div>
+
+      <div class="row-actions" id="online-emote-bar" style="display:none;justify-content:space-between;">
+        <button class="btn-sm" data-emote="🔥 기합!" type="button" style="flex:1;background:#2c1d13;color:#ffd43b;border:1px solid var(--border);">🔥 기합!</button>
+        <button class="btn-sm" data-emote="👏 멋지다!" type="button" style="flex:1;background:#2c1d13;color:#74c0fc;border:1px solid var(--border);">👏 멋지다!</button>
+        <button class="btn-sm" data-emote="⚡ 한 판 더!" type="button" style="flex:1;background:#2c1d13;color:#69db7c;border:1px solid var(--border);">⚡ 한 판 더!</button>
       </div>
 
       <div class="moves-grid">
@@ -412,9 +461,9 @@
     // [선택] Firebase 프로젝트가 있다면 아래 값을 채우면 실제 인터넷 방 코드 대전으로 자동 전환됩니다.
     // 비워두면 같은 브라우저의 두 탭 간 실시간 동기화(BroadcastChannel + localStorage)로 테스트할 수 있습니다.
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: ""
+      apiKey: "AIzaSyCSLP8SvhPIJeQLtbgXkoYyMdhJ8KRTmcI",
+      authDomain: "taekwondo-portal-95f41.firebaseapp.com",
+      projectId: "taekwondo-portal-95f41"
     };
 
     const BATTLE_WALLET_KEY = "tkd_battle_wallet_v1";
@@ -422,6 +471,8 @@
     const BATTLE_GEAR_KEY = "tkd_battle_gear_v2";
     const BATTLE_STAT_KEY = "tkd_battle_mvp_stat_v1";
     const BATTLE_HISTORY_KEY = "tkd_battle_history_v1";
+    const BATTLE_RANK_KEY = "tkd_battle_online_rank_v1";
+    let matchTimerId = null, matchLeftSec = 60, matchPollId = null;
     const BATTLE_PACKAGES = [
       {
         id: "starter_pkg",
@@ -556,7 +607,7 @@
     let onlineRoom = null; // { code, role: 'host'|'guest', oppNick }
     let mode = "ai"; // 'ai' | 'online'
     let selectedArena = "dojang", selectedDiff = "normal", selectedRarityFilter = "all";
-    let state = null, timerId = null;
+    let state = null, timerId = null, heartbeatId = null, lastSeenEmoteId = "";
 
     function getMyNick() {
       const v = (document.getElementById("online-nick-input").value || localStorage.getItem(NICK_KEY) || "관원").trim().slice(0, 16);
@@ -598,7 +649,26 @@
         try { handleRoomUpdate(JSON.parse(e.newValue)); } catch {}
       }
     }
+    function stopHeartbeat() {
+      if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = null; }
+    }
+    function startHeartbeat() {
+      stopHeartbeat();
+      if (!onlineRoom) return;
+      const sendBeat = async () => {
+        if (!onlineRoom) return;
+        try {
+          await writeRoom(onlineRoom.code, {
+            [onlineRoom.role + "Heartbeat"]: Date.now(),
+            [onlineRoom.role + "Online"]: true
+          });
+        } catch {}
+      };
+      sendBeat();
+      heartbeatId = setInterval(sendBeat, 4000);
+    }
     function unsubscribeRoom() {
+      stopHeartbeat();
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       if (bc) { bc.close(); bc = null; }
       window.removeEventListener("storage", onStorageRoomSync);
@@ -626,13 +696,15 @@
     }
 
     function showView(name) {
-      ["lobby", "online", "equip", "gacha", "record", "battle"].forEach(v => document.getElementById(`view-${v}`).classList.toggle("active", v === name));
+      ["lobby", "online", "match", "ranking", "equip", "gacha", "record", "battle"].forEach(v => document.getElementById(`view-${v}`).classList.toggle("active", v === name));
       if (name !== "battle") clearInterval(timerId);
+      if (name !== "match") stopMatchQueue();
       if (name === "lobby") unsubscribeRoom();
       refreshLobbyHeader();
       if (name === "equip") renderEquip();
       if (name === "gacha") renderGachaPool();
       if (name === "record") renderRecordView();
+      if (name === "ranking") renderOnlineRanking();
     }
 
     document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { playSfx("click"); showView(b.dataset.nav); });
@@ -642,7 +714,7 @@
     document.getElementById("btn-open-online").onclick = () => { playSfx("click"); showView("online"); };
 
     document.querySelectorAll("#arena-grid .chip-btn").forEach(b => b.onclick = () => { playSfx("click"); selectedArena = b.dataset.arena; document.querySelectorAll("#arena-grid .chip-btn").forEach(x => x.classList.toggle("active", x === b)); });
-    document.querySelectorAll("#diff-grid .chip-btn").forEach(b => b.onclick = () => { playSfx("click"); selectedDiff = b.dataset.diff; document.querySelectorAll("#diff-grid .chip-btn").forEach(x => x.classList.toggle("active", x === b)); });
+
 
     /* Equipment & Items */
     function getHistory() { return readJson(BATTLE_HISTORY_KEY, []); }
@@ -775,6 +847,9 @@
       onlineRoom = { code, role: "host", oppNick: "상대" };
       const initData = {
         code, status: "waiting", arena: selectedArena, turn: 1,
+        hostHeartbeat: Date.now(), hostOnline: true,
+        rematch: { host: false, guest: false },
+        emote: null,
         host: { nick, maxHp: b.maxHp, hp: b.maxHp, ki: b.startKi, move: null, bonus: b, focus: 0 },
         guest: null, lastLog: "방이 생성되었습니다. 상대방 입장 대기 중..."
       };
@@ -783,6 +858,7 @@
       document.getElementById("created-room-box").style.display = "block";
       document.getElementById("host-wait-status").textContent = "상대방 입장 대기 중...";
       subscribeRoom(code, handleRoomUpdate);
+      startHeartbeat();
     };
 
     document.getElementById("btn-copy-code").onclick = () => {
@@ -807,16 +883,57 @@
         lastLog: `${nick}님이 입장했습니다! 대결 시작!`
       });
       subscribeRoom(code, handleRoomUpdate);
+      startHeartbeat();
       enterOnlineBattle(await readRoom(code));
     };
 
-    function handleRoomUpdate(room) {
+    async function handleRoomUpdate(room) {
       if (!onlineRoom || !room) return;
+      const oppRole = onlineRoom.role === "host" ? "guest" : "host";
+      if (room[oppRole]?.nick) onlineRoom.oppNick = room[oppRole].nick;
+
+      if (room.emote && room.emote.id && room.emote.id !== lastSeenEmoteId && room.emote.from !== onlineRoom.role) {
+        lastSeenEmoteId = room.emote.id;
+        document.getElementById("clash-text").textContent = `${onlineRoom.oppNick}: ${room.emote.text}`;
+        playSfx("ki");
+      }
+
       if (onlineRoom.role === "host" && room.status === "playing" && room.guest && document.getElementById("view-online").classList.contains("active")) {
         enterOnlineBattle(room);
         return;
       }
       if (mode !== "online" || !state) return;
+
+      // 3단계: 방 코드 재대결 투표 동기화
+      const rem = room.rematch || { host: false, guest: false };
+      if (room.status === "finished") {
+        const stEl = document.getElementById("rematch-status");
+        if (rem.host && rem.guest && onlineRoom.role === "host") {
+          const hb = getMyBonuses();
+          const gb = room.guest.bonus || hb;
+          await writeRoom(onlineRoom.code, {
+            status: "playing",
+            turn: 1,
+            rematch: { host: false, guest: false },
+            host: { ...room.host, maxHp: hb.maxHp, hp: hb.maxHp, ki: hb.startKi, move: null, bonus: hb, focus: 0 },
+            guest: { ...room.guest, maxHp: gb.maxHp, hp: gb.maxHp, ki: gb.startKi, move: null, bonus: gb, focus: 0 },
+            lastLog: "🔄 양측 동의! 재대결이 시작되었습니다."
+          });
+          return;
+        }
+        if (stEl) {
+          if (rem[onlineRoom.role] && !rem[oppRole]) stEl.textContent = "상대방 재대결 응답 대기 중...";
+          else if (!rem[onlineRoom.role] && rem[oppRole]) stEl.textContent = "상대방이 재대결을 요청했습니다! [재대결]을 눌러주세요.";
+          else stEl.textContent = "";
+        }
+      }
+
+      // 3단계: 상대 연결 상태 감지
+      const oppBeat = Number(room[oppRole + "Heartbeat"] || 0);
+      const isOppDisconnected = room[oppRole + "Online"] === false || (oppBeat > 0 && Date.now() - oppBeat > 14000);
+      if (isOppDisconnected && !state.finished) {
+        document.getElementById("enemy-move-badge").textContent = "연결 끊김 (대기 중)";
+      }
 
       const me = room[onlineRoom.role], opp = room[onlineRoom.role === "host" ? "guest" : "host"];
       if (!me || !opp) return;
@@ -825,6 +942,7 @@
       state.enemyMaxHp = opp.maxHp; state.enemyHp = opp.hp; state.enemyKi = opp.ki;
       state.turn = room.turn;
 
+      if (!me.move && state.mySubmitted) { state.mySubmitted = false; state.timeLeft = 15; }
       document.getElementById("my-move-badge").textContent = me.move ? `선택 완료: ${MOVE_LABEL[me.move]}` : "선택 전";
       document.getElementById("enemy-move-badge").textContent = opp.move ? "상대 선택 완료!" : "고민 중...";
 
@@ -893,10 +1011,13 @@
         logs: [`🌐 온라인 방 [${room.code}] 대결 시작! (${me.nick} vs ${opp.nick})`]
       };
       document.getElementById("result-banner").classList.remove("open");
+      document.getElementById("rematch-status").textContent = "";
+      document.getElementById("online-emote-bar").style.display = "flex";
       document.getElementById("clash-text").textContent = "기술을 선택하세요!";
-      document.getElementById("clash-sub").textContent = "양쪽 모두 선택하면 동시에 판정됩니다.";
+      document.getElementById("clash-sub").textContent = "양쪽 모두 선택하면 동시에 판정됩니다. (15초 초과 시 자동 막기)";
       showView("battle");
       renderAll();
+      startTimer();
     }
 
     function finishOnlineMatch(myHp, oppHp) {
@@ -907,7 +1028,7 @@
       stat.onlineWins = stat.onlineWins || 0; stat.onlineLosses = stat.onlineLosses || 0;
       stat.streak = stat.streak || 0; stat.bestStreak = stat.bestStreak || 0;
       let resText = "무승부";
-      if (oppHp <= 0 && myHp > 0) { stat.wins += 1; stat.onlineWins += 1; stat.streak += 1; stat.bestStreak = Math.max(stat.bestStreak, stat.streak); g = 650; xp = 100; title = "🏆 온라인 겨루기 승리!"; resText = "승리"; playSfx("win"); }
+      if (oppHp <= 0 && myHp > 0) { stat.wins += 1; stat.onlineWins += 1; stat.streak += 1; stat.bestStreak = Math.max(stat.bestStreak, stat.streak); g = 650; xp = 100; recordOnlineRankingWin(getMyNick(), 50); title = "🏆 온라인 겨루기 승리! (랭킹 +50pt)"; resText = "승리"; playSfx("win"); }
       else if (myHp <= 0 && oppHp > 0) { stat.losses += 1; stat.onlineLosses += 1; stat.streak = 0; g = 180; xp = 35; title = "💥 패배 (재도전 가능)"; resText = "패배"; playSfx("lose"); }
       else { stat.draws += 1; stat.streak = 0; }
       pushHistory({ date: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }), mode: "온라인 1:1", opponent: onlineRoom?.oppNick || "상대", arena: ARENA_NAMES[selectedArena] || selectedArena, result: resText, gold: g, xp });
@@ -982,7 +1103,20 @@
 
     function startTimer() {
       clearInterval(timerId);
-      timerId = setInterval(() => { if (!state || state.finished || mode !== "ai") return; state.timeLeft -= 1; if (state.timeLeft <= 0) resolveTurn("guard"); else renderTurnBadge(); }, 1000);
+      if (state) state.timeLeft = mode === "online" ? 15 : 10;
+      timerId = setInterval(() => {
+        if (!state || state.finished) return;
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          if (mode === "ai") resolveTurn("guard");
+          else if (mode === "online" && onlineRoom && !state.mySubmitted) {
+            state.mySubmitted = true;
+            resolveTurn("guard");
+          }
+        } else {
+          renderTurnBadge();
+        }
+      }, 1000);
     }
     function chooseAiMove() {
       if (state.enemyKi >= 3 && Math.random() < (selectedDiff === "hard" ? 0.78 : 0.5)) return "ult";
@@ -1045,7 +1179,7 @@
       stat.aiWins = stat.aiWins || 0; stat.aiLosses = stat.aiLosses || 0;
       stat.streak = stat.streak || 0; stat.bestStreak = stat.bestStreak || 0;
       let resText = "무승부";
-      if (state.enemyHp <= 0 && state.myHp > 0) { stat.wins += 1; stat.aiWins += 1; stat.streak += 1; stat.bestStreak = Math.max(stat.bestStreak, stat.streak); g = Math.round(500 * mult); xp = Math.round(80 * (selectedDiff === "hard" ? 1.4 : 1)); title = "🏆 겨루기 승리!"; resText = "승리"; playSfx("win"); }
+      if (state.enemyHp <= 0 && state.myHp > 0) { stat.wins += 1; stat.aiWins += 1; stat.streak += 1; stat.bestStreak = Math.max(stat.bestStreak, stat.streak); g = Math.round(500 * mult); xp = Math.round(80 * (selectedDiff === "hard" ? 1.4 : 1)); const rPts = selectedDiff === "hard" ? 45 : 25; recordOnlineRankingWin(getMyNick(), rPts); title = `🏆 겨루기 승리! (랭킹 +${rPts}pt)`; resText = "승리"; playSfx("win"); }
       else if (state.myHp <= 0 && state.enemyHp > 0) { stat.losses += 1; stat.aiLosses += 1; stat.streak = 0; g = 120; xp = 25; title = "💥 패배 (재도전 가능)"; resText = "패배"; playSfx("lose"); }
       else { stat.draws += 1; stat.streak = 0; }
       const aiLabel = selectedDiff === "hard" ? "관장 AI · 강태산" : "사범 AI · 이도현";
@@ -1080,11 +1214,234 @@
       document.getElementById("log-list").innerHTML = state.logs.map(l => `<div class="log-item">${l}</div>`).join("");
     }
 
-    document.getElementById("btn-enter-battle").onclick = () => { playSfx("click"); showView("battle"); initMatch(); };
+
+    /* Online Ranking (로컬 + Firestore 연동 지원) */
+    async function recordOnlineRankingWin(nick, bonusPts = 30) {
+      const cleanNick = (nick || "관원").trim().slice(0, 16);
+      const list = readJson(BATTLE_RANK_KEY, []);
+      let row = list.find(r => r.nick === cleanNick);
+      if (!row) { row = { nick: cleanNick, wins: 0, points: 0, updatedAt: Date.now() }; list.push(row); }
+      row.wins += 1;
+      row.points += bonusPts;
+      row.updatedAt = Date.now();
+      list.sort((a, b) => (b.points - a.points) || (b.wins - a.wins));
+      writeJson(BATTLE_RANK_KEY, list.slice(0, 50));
+      if (db) {
+        try {
+          await db.collection("tkd_battle_rankings").doc(cleanNick).set({
+            nick: cleanNick,
+            wins: firebase.firestore.FieldValue.increment(1),
+            points: firebase.firestore.FieldValue.increment(bonusPts),
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch {}
+      }
+    }
+    async function renderOnlineRanking() {
+      const el = document.getElementById("online-rank-list");
+      let rows = readJson(BATTLE_RANK_KEY, []);
+      if (db) {
+        try {
+          const snap = await db.collection("tkd_battle_rankings").orderBy("points", "desc").limit(20).get();
+          if (!snap.empty) {
+            rows = [];
+            snap.forEach(d => rows.push(d.data()));
+          }
+        } catch {}
+      }
+      el.innerHTML = rows.length
+        ? rows.map((r, i) => `<div class="equip-item"><div class="equip-info"><strong>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`} ${r.nick}</strong><span>승리 ${r.wins || 0}회</span></div><strong style="color:var(--gold);">${r.points || 0} pt</strong></div>`).join("")
+        : `<div class="equip-item"><div class="equip-info"><strong>아직 랭킹 기록이 없습니다</strong><span>매칭 또는 AI 대전에서 승리해 첫 기록을 남겨보세요!</span></div></div>`;
+    }
+
+    /* 1-Minute Matchmaking Queue (Firebase tkd_match_queue 연동) */
+    let matchQueueDocId = null;
+    let matchQueueUnsub = null;
+    let matchLock = false;
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+    function stopMatchQueue() {
+      if (matchTimerId) { clearInterval(matchTimerId); matchTimerId = null; }
+      if (matchPollId) { clearInterval(matchPollId); matchPollId = null; }
+      if (matchQueueUnsub) { matchQueueUnsub(); matchQueueUnsub = null; }
+      matchLock = false;
+
+      if (db && matchQueueDocId) {
+        const docId = matchQueueDocId;
+        matchQueueDocId = null;
+        db.collection("tkd_match_queue").doc(docId).delete().catch(() => {});
+      } else {
+        matchQueueDocId = null;
+      }
+    }
+    async function startMatchQueue() {
+      stopMatchQueue();
+      matchLeftSec = 60;
+      document.getElementById("match-timeout-box").style.display = "none";
+      document.getElementById("match-status-label").textContent = "상대방을 찾는 중입니다...";
+      document.getElementById("match-sub-label").textContent = "1분 안에 매칭되지 않으면 다시 시도하거나 AI 대전을 선택할 수 있습니다.";
+      document.getElementById("match-timer").textContent = formatMMSS(matchLeftSec);
+      showView("match");
+
+      if (!db) {
+        document.getElementById("match-sub-label").textContent = "Firebase 미연결 상태라 자동 매칭이 불가합니다. 1분 후 AI/재시도만 가능합니다.";
+      } else {
+        const myNick = getMyNick();
+        const myBonus = getMyBonuses();
+        matchQueueDocId = "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+        try {
+          await db.collection("tkd_match_queue").doc(matchQueueDocId).set({
+            nick: myNick,
+            arena: selectedArena,
+            status: "waiting",
+            roomCode: "",
+            role: "",
+            updatedAt: Date.now()
+          });
+
+          matchQueueUnsub = db.collection("tkd_match_queue").doc(matchQueueDocId).onSnapshot(async (snap) => {
+            if (!snap.exists || matchLock) return;
+            const d = snap.data();
+            if (d.status === "matched" && d.roomCode) {
+              matchLock = true;
+              const code = d.roomCode;
+              const role = d.role || "guest";
+              stopMatchQueue();
+              const room = await readRoom(code);
+              if (room) {
+                onlineRoom = {
+                  code,
+                  role,
+                  oppNick: role === "host" ? (room.guest?.nick || "상대") : (room.host?.nick || "상대")
+                };
+                subscribeRoom(code, handleRoomUpdate);
+                startHeartbeat();
+                enterOnlineBattle(room);
+              }
+            }
+          });
+
+          const tryPair = async () => {
+            if (matchLock || !matchQueueDocId) return;
+            const snap = await db.collection("tkd_match_queue").where("status", "==", "waiting").get();
+            const now = Date.now();
+            const candidates = [];
+            snap.forEach((doc) => {
+              if (doc.id === matchQueueDocId) return;
+              const data = doc.data();
+              if (now - (data.updatedAt || 0) < 25000) {
+                candidates.push({ id: doc.id, ...data });
+              }
+            });
+            if (!candidates.length) return;
+
+            const opp = candidates[0];
+            if (matchQueueDocId > opp.id) return;
+
+            matchLock = true;
+            const code = genRoomCode();
+            const initRoom = {
+              code,
+              status: "playing",
+              arena: selectedArena || opp.arena || "dojang",
+              turn: 1,
+              hostHeartbeat: Date.now(),
+              guestHeartbeat: Date.now(),
+              hostOnline: true,
+              guestOnline: true,
+              rematch: { host: false, guest: false },
+              emote: null,
+              host: { nick: myNick, maxHp: myBonus.maxHp, hp: myBonus.maxHp, ki: myBonus.startKi, move: null, bonus: myBonus, focus: 0 },
+              guest: { nick: opp.nick || "상대", maxHp: 100, hp: 100, ki: 0, move: null, bonus: { atk: 0, counterBonus: 0, ultBonus: 0, guardReduce: 0, rewardMult: 0 }, focus: 0 },
+              lastLog: `🌐 자동 매칭 성공! (${myNick} vs ${opp.nick || "상대"})`
+            };
+
+            await writeRoom(code, initRoom);
+            await db.collection("tkd_match_queue").doc(matchQueueDocId).set({ status: "matched", roomCode: code, role: "host", updatedAt: Date.now() }, { merge: true });
+            await db.collection("tkd_match_queue").doc(opp.id).set({ status: "matched", roomCode: code, role: "guest", updatedAt: Date.now() }, { merge: true });
+          };
+
+          matchPollId = setInterval(async () => {
+            if (!matchQueueDocId || matchLock) return;
+            try {
+              await db.collection("tkd_match_queue").doc(matchQueueDocId).set({ updatedAt: Date.now() }, { merge: true });
+              await tryPair();
+            } catch {}
+          }, 2000);
+          tryPair().catch(() => {});
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      matchTimerId = setInterval(() => {
+        matchLeftSec -= 1;
+        document.getElementById("match-timer").textContent = formatMMSS(Math.max(0, matchLeftSec));
+        if (matchLeftSec <= 0) {
+          stopMatchQueue();
+          const skipAi = Boolean(document.getElementById("match-skip-ai")?.checked);
+          document.getElementById("match-status-label").textContent = "매칭 시간이 만료되었습니다.";
+          document.getElementById("match-sub-label").textContent = skipAi
+            ? "AI 대전 제외 옵션이 켜져 있습니다. 다시 매칭을 시도해 주세요."
+            : "다시 매칭을 시도하거나 AI 대전으로 바로 입장할 수 있습니다.";
+          document.getElementById("match-ai-choices").style.display = skipAi ? "none" : "block";
+          document.getElementById("match-retry-only").style.display = skipAi ? "block" : "none";
+          document.getElementById("match-timeout-box").style.display = "block";
+          playSfx("lose");
+        }
+      }, 1000);
+    }
+
+    document.getElementById("btn-enter-match").onclick = () => { playSfx("click"); startMatchQueue(); };
+    document.getElementById("btn-open-ranking").onclick = () => { playSfx("click"); showView("ranking"); };
+    document.getElementById("btn-cancel-match").onclick = () => { playSfx("click"); stopMatchQueue(); showView("lobby"); };
+    document.getElementById("btn-match-retry").onclick = () => { playSfx("click"); startMatchQueue(); };
+    document.getElementById("btn-match-retry-only").onclick = () => { playSfx("click"); startMatchQueue(); };
+    document.getElementById("match-skip-ai").onchange = () => {
+      if (document.getElementById("match-timeout-box").style.display === "block") {
+        const skipAi = Boolean(document.getElementById("match-skip-ai").checked);
+        document.getElementById("match-ai-choices").style.display = skipAi ? "none" : "block";
+        document.getElementById("match-retry-only").style.display = skipAi ? "block" : "none";
+      }
+    };
+    document.getElementById("btn-match-ai-normal").onclick = () => { playSfx("click"); selectedDiff = "normal"; stopMatchQueue(); showView("battle"); initMatch(); };
+    document.getElementById("btn-match-ai-hard").onclick = () => { playSfx("click"); selectedDiff = "hard"; stopMatchQueue(); showView("battle"); initMatch(); };
     document.querySelectorAll(".move-btn").forEach(b => b.onclick = () => resolveTurn(b.dataset.move));
     document.getElementById("btn-ult").onclick = () => resolveTurn("ult");
-    document.getElementById("btn-rematch").onclick = () => { playSfx("click"); if (mode === "online") showView("online"); else initMatch(); };
-    document.getElementById("btn-reset-match").onclick = () => { playSfx("click"); showView("lobby"); };
+    document.getElementById("btn-rematch").onclick = async () => {
+      playSfx("click");
+      if (mode === "online" && onlineRoom) {
+        await writeRoom(onlineRoom.code, { ["rematch." + onlineRoom.role]: true });
+        document.getElementById("rematch-status").textContent = "재대결 요청 전송 완료! 상대 응답 대기 중...";
+      } else {
+        initMatch();
+      }
+    };
+    document.querySelectorAll("[data-emote]").forEach(btn => {
+      btn.onclick = async () => {
+        if (mode !== "online" || !onlineRoom) return;
+        const text = btn.dataset.emote;
+        const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        lastSeenEmoteId = id;
+        playSfx("click");
+        await writeRoom(onlineRoom.code, { emote: { id, from: onlineRoom.role, text } });
+      };
+    });
+    document.getElementById("btn-reset-match").onclick = async () => {
+      playSfx("click");
+      if (mode === "online" && onlineRoom) {
+        try { await writeRoom(onlineRoom.code, { [onlineRoom.role + "Online"]: false }); } catch {}
+      }
+      document.getElementById("online-emote-bar").style.display = "none";
+      onlineRoom = null;
+      mode = "ai";
+      showView("lobby");
+    };
 
     refreshLobbyHeader();
   </script>
