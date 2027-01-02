@@ -381,17 +381,19 @@
     </section>
   </div>
 
-  <!-- Firebase Compat (선택 연동: 설정 시 자동 온라인) -->
+  <!-- Firebase Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // [선택] Firebase 프로젝트가 있다면 아래 값을 채우면 실제 인터넷 방 코드 대전으로 자동 전환됩니다.
-    // 비워두면 같은 브라우저의 두 탭 간 실시간 동기화(BroadcastChannel + localStorage)로 테스트할 수 있습니다.
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: ""
+      apiKey: "AIzaSyBHoMvnQhad5Ba3k2H4cwFRMcMzfYz-WOY",
+      authDomain: "taekwondo-dad8a.firebaseapp.com",
+      projectId: "taekwondo-dad8a",
+      storageBucket: "taekwondo-dad8a.firebasestorage.app",
+      messagingSenderId: "515724925010",
+      appId: "1:515724925010:web:36d47c5f992b301df2a78b",
+      measurementId: "G-DDYJF1VDED"
     };
 
     const BATTLE_WALLET_KEY = "tkd_battle_wallet_v1";
@@ -489,21 +491,37 @@
     };
     document.getElementById("btn-sfx").onclick = () => { sfxOn = !sfxOn; document.getElementById("btn-sfx").textContent = sfxOn ? "🔊 SFX" : "🔇 SFX"; };
 
-    /* Online Transport (Firebase OR BroadcastChannel Local Fallback) */
+    /* Online Transport (Firebase Firestore) */
     const useFirebase = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase);
     let db = null, roomUnsub = null, bc = null;
     if (useFirebase) {
-      try { firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); } catch (e) { console.warn(e); }
+      try {
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        db = app.firestore();
+      } catch (e) { console.warn(e); }
     }
     const ROOM_PREFIX = "tkd_online_room_v6_";
+
+    const urlNick = new URLSearchParams(location.search).get("nick");
+    if (urlNick && urlNick.trim()) {
+      try { localStorage.setItem(NICK_KEY, urlNick.trim().slice(0, 16)); } catch {}
+    }
     const myNickInit = (localStorage.getItem(NICK_KEY) || "관원").trim().slice(0, 16);
     document.getElementById("online-nick-input").value = myNickInit;
-    document.getElementById("conn-mode-info").innerHTML = db
-      ? "🟢 <b>Firebase 실시간 서버 연결됨</b>: 전 세계 친구와 6자리 방 코드로 대전할 수 있습니다."
-      : "🟡 <b>로컬 멀티테스트 모드 (같은 브라우저 탭 동기화)</b>: Firebase 키를 입력하기 전에도 새 탭을 열어 방 코드로 1:1 대전을 바로 테스트할 수 있습니다.";
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "TKD_SYNC_NICK" && ev.data.nick) {
+        const nextNick = String(ev.data.nick).trim().slice(0, 16);
+        try { localStorage.setItem(NICK_KEY, nextNick); } catch {}
+        document.getElementById("online-nick-input").value = nextNick;
+      }
+    });
 
-    let onlineRoom = null; // { code, role: 'host'|'guest', oppNick }
-    let mode = "ai"; // 'ai' | 'online'
+    document.getElementById("conn-mode-info").innerHTML = db
+      ? "🟢 <b>Firebase 실시간 서버 연결됨</b>: 다른 기기와도 6자리 방 코드로 대전할 수 있습니다."
+      : "🟡 <b>로컬 멀티테스트 모드</b>: Firebase 연결 실패 시 같은 브라우저 탭 동기화로 동작합니다.";
+
+    let onlineRoom = null;
+    let mode = "ai";
     let selectedArena = "dojang", selectedDiff = "normal", selectedRarityFilter = "all";
     let state = null, timerId = null;
 
@@ -669,10 +687,18 @@
         host: { nick, maxHp: b.maxHp, hp: b.maxHp, ki: b.startKi, move: null, bonus: b, focus: 0 },
         guest: null, lastLog: "방이 생성되었습니다. 상대방 입장 대기 중..."
       };
-      await writeRoom(code, initData);
+      try {
+        await writeRoom(code, initData);
+      } catch (err) {
+        document.getElementById("host-wait-status").textContent = "방 생성 오류: " + (err && err.message ? err.message : "권한 확인");
+        document.getElementById("host-wait-status").className = "status-pill err";
+        document.getElementById("created-room-box").style.display = "block";
+        return;
+      }
       document.getElementById("created-room-code").textContent = code;
       document.getElementById("created-room-box").style.display = "block";
       document.getElementById("host-wait-status").textContent = "상대방 입장 대기 중...";
+      document.getElementById("host-wait-status").className = "status-pill warn";
       subscribeRoom(code, handleRoomUpdate);
     };
 
@@ -684,9 +710,16 @@
 
     document.getElementById("btn-join-room").onclick = async () => {
       playSfx("click");
-      const code = (document.getElementById("join-code-input").value || "").trim();
+      const code = (document.getElementById("join-code-input").value || "").replace(/\s+/g, "").trim();
       if (code.length !== 6) { document.getElementById("online-status").textContent = "6자리 코드를 입력하세요."; document.getElementById("online-status").className = "status-pill err"; return; }
-      const room = await readRoom(code);
+      let room = null;
+      try {
+        room = await readRoom(code);
+      } catch (err) {
+        document.getElementById("online-status").textContent = "방 조회 오류: " + (err && err.message ? err.message : "권한/네트워크 확인 필요");
+        document.getElementById("online-status").className = "status-pill err";
+        return;
+      }
       if (!room) { document.getElementById("online-status").textContent = "존재하지 않는 방 코드입니다."; document.getElementById("online-status").className = "status-pill err"; return; }
       if (room.guest && room.status === "playing") { document.getElementById("online-status").textContent = "이미 대전 중인 방입니다."; document.getElementById("online-status").className = "status-pill err"; return; }
 
@@ -719,7 +752,6 @@
       document.getElementById("my-move-badge").textContent = me.move ? `선택 완료: ${MOVE_LABEL[me.move]}` : "선택 전";
       document.getElementById("enemy-move-badge").textContent = opp.move ? "상대 선택 완료!" : "고민 중...";
 
-      // Host resolves turn when both moves are submitted
       if (onlineRoom.role === "host" && me.move && opp.move && !state.finished) {
         resolveOnlineTurnHost(room);
         return;
